@@ -1,0 +1,25 @@
+# Supabase pauses free projects after about a week with no activity, which
+# makes every app that shares the project fail to log in ("Load failed").
+# This pings the database every 3 days so it never goes idle long enough.
+# Run it by hand from the Actions tab with "Run workflow".
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H 'apikey: sb_publishable_Yge5Ho0X4NPg6UK4aEfcgw_XJhN3Mpa' \
+            'https://hiaqlvjsbxhiqgxkyclt.supabase.co/rest/v1/coops?select=id&limit=1')
+          echo "Supabase responded with HTTP $status"
+          if [ "$status" != "200" ]; then
+            echo "::error::Supabase didn't respond normally. It may be paused: restore it from the Supabase dashboard."
+            exit 1
+          fi

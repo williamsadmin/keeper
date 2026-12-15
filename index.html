@@ -232,6 +232,7 @@
     </div>
   </section>
   <p class="share-note" style="text-align:center;">Already use another Williams Administration app? Log in with the same email and password.</p>
+  <p class="share-note" style="text-align:center;">Having any issues? Email <a href="mailto:contact@williamsadmin.co.uk" style="color:var(--amber);">contact@williamsadmin.co.uk</a></p>
 </div>
 
 <!-- RESET PASSWORD SCREEN (reached from the emailed reset link) -->
@@ -2103,8 +2104,18 @@ async function submitAuth(){
     await onLoggedIn(result.data.session.user);
   }catch(e){
     statusEl.style.color = 'var(--danger)';
-    statusEl.textContent = e.message || 'Something went wrong.';
+    statusEl.textContent = friendlyAuthError(e);
   }
+}
+
+// Browsers report an unreachable server as "Load failed" (Safari) or
+// "Failed to fetch" (Chrome); say what that actually means.
+function friendlyAuthError(e){
+  const msg = (e && e.message) || '';
+  if(/load failed|failed to fetch|networkerror|network request failed|fetch failed/i.test(msg)){
+    return "Couldn't reach the server. Check your internet connection and try again. A security app or VPN (such as McAfee) can also block it.";
+  }
+  return msg || 'Something went wrong.';
 }
 
 async function forgotPassword(){
@@ -2121,7 +2132,7 @@ async function forgotPassword(){
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split('#')[0] });
   if(error){
     statusEl.style.color = 'var(--danger)';
-    statusEl.textContent = error.message;
+    statusEl.textContent = friendlyAuthError(error);
     return;
   }
   statusEl.style.color = 'var(--teal)';
@@ -2197,7 +2208,7 @@ async function saveNewPassword(){
   setStatus('reset-status', 'Saving…', false);
   const { data, error } = await sb.auth.updateUser({ password: pw });
   btn.disabled = false;
-  if(error){ setStatus('reset-status', error.message, true); return; }
+  if(error){ setStatus('reset-status', friendlyAuthError(error), true); return; }
 
   hideResetScreen();
   await onLoggedIn(data.user);
