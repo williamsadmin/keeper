@@ -266,7 +266,7 @@
     <button class="section-btn" data-section="poultry" onclick="switchSection('poultry')"><span class="section-icon">&#128020;</span><span class="section-label">Poultry</span></button>
     <button class="section-btn" data-section="livestock" onclick="switchSection('livestock')"><span class="section-icon">&#128017;</span><span class="section-label">Livestock</span></button>
     <button class="section-btn" data-section="purchases" onclick="switchSection('purchases')"><span class="section-icon">&#129534;</span><span class="section-label">Purchases</span></button>
-    <button class="section-btn" data-section="account" onclick="switchSection('account')"><span class="section-icon">&#128100;</span><span class="section-label">Account</span></button>
+    <button class="section-btn" data-section="account" onclick="switchSection('account')"><span class="section-icon">&#9881;&#65039;</span><span class="section-label">Settings</span></button>
   </div>
 
   <div class="tabbar" id="subtabbar-wrap" style="display:none;">
@@ -1173,7 +1173,7 @@
       <p class="sub">Log sales to customers and keep track of who owes what.</p>
 
       <div id="ls-none-enabled-note" style="display:none;">
-        <p class="empty">Nothing to sell yet — tick at least one option under Livestock Sales Tracking in your Account tab.</p>
+        <p class="empty">Nothing to sell yet — tick at least one option under Livestock Sales Tracking in the Settings tab.</p>
       </div>
 
       <div id="ls-sale-section-wrap">
@@ -1435,29 +1435,14 @@
 
     <!-- ACCOUNT TAB -->
     <div id="tab-account" class="tab-panel">
-      <p class="eyebrow">Your Account</p>
-      <h1>Account</h1>
-      <p class="sub">Manage your login, sharing, and sales settings.</p>
+      <p class="eyebrow">Settings</p>
+      <h1>Settings</h1>
+      <p class="sub">Sharing, sales and app settings.</p>
 
       <section>
-        <details>
-          <summary class="sec-title">Signed In As</summary>
-          <p class="share-note" id="account-email-display"></p>
-        </details>
-      </section>
-
-      <section>
-        <details>
-          <summary class="sec-title">Change Password</summary>
-          <div class="row">
-            <div><label>New password</label><input type="password" id="account-new-password" autocomplete="new-password"></div>
-          </div>
-          <div class="row">
-            <div><label>Confirm new password</label><input type="password" id="account-confirm-password" autocomplete="new-password"></div>
-          </div>
-          <button class="btn full" onclick="changePassword()">Update password</button>
-          <div class="status" id="account-status"></div>
-        </details>
+        <p class="sec-title">Your Account</p>
+        <p class="share-note">Logged in as <strong id="account-email-display"></strong>. Your password and account are managed in Home, for all the Williams Administration apps at once.</p>
+        <a class="btn secondary full" href="https://home.williamsadmin.co.uk/#account" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">Change password or delete account in Home &#8599;</a>
       </section>
 
       <section>
@@ -1705,14 +1690,6 @@
         </details>
       </section>
 
-      <section>
-        <details>
-          <summary class="sec-title" style="color:var(--danger);">Danger Zone</summary>
-          <p class="share-note">Permanently delete your account and everything in it &mdash; eggs, chickens, health checks, and any sharing you've set up. This cannot be undone.</p>
-          <button class="btn danger full" onclick="deleteAccountAndData()">Delete account and data</button>
-          <div class="status" id="delete-account-status"></div>
-        </details>
-      </section>
     </div>
 
   </div>
@@ -6893,7 +6870,7 @@ async function saveLivestockSale(){
   const date = document.getElementById('ls-sale-date').value;
   if(!date){ setStatus('ls-sale-status', 'Pick a date.', true); return; }
   const saleType = document.getElementById('ls-sale-type').value;
-  if(!saleType){ setStatus('ls-sale-status', 'Enable at least one type to sell in Account settings.', true); return; }
+  if(!saleType){ setStatus('ls-sale-status', 'Enable at least one type to sell in Settings.', true); return; }
   const quantity = Number(document.getElementById('ls-sale-quantity').value) || 0;
   if(!quantity){ setStatus('ls-sale-status', 'Enter a quantity.', true); return; }
   const coopId = document.getElementById('ls-sale-coop').value || null;
@@ -8060,45 +8037,7 @@ function saveMainTabsSettings(){
   setStatus('main-tabs-status', 'Saved.', false);
 }
 
-async function changePassword(){
-  const pw = document.getElementById('account-new-password').value;
-  const pw2 = document.getElementById('account-confirm-password').value;
-  if(!pw || pw.length < 6){ setStatus('account-status', 'Password must be at least 6 characters.', true); return; }
-  if(pw !== pw2){ setStatus('account-status', "Passwords don't match.", true); return; }
 
-  const { error } = await sb.auth.updateUser({ password: pw });
-  if(error){ setStatus('account-status', error.message, true); return; }
-
-  setStatus('account-status', 'Password updated.', false);
-  document.getElementById('account-new-password').value = '';
-  document.getElementById('account-confirm-password').value = '';
-}
-
-async function deleteAccountAndData(){
-  if(!confirm("This permanently deletes your account, login, and everything in it — eggs, chickens, health checks, and any sharing you've set up. This cannot be undone. Continue?")) return;
-  if(!confirm('Really sure? There is no way to undo this.')) return;
-
-  setStatus('delete-account-status', 'Deleting your account…', false);
-  const uid = currentUser.id;
-
-  // Best-effort manual cleanup first, so data is gone even if the RPC
-  // below isn't set up yet in this Supabase project.
-  await sb.from('health_checks').delete().eq('owner_id', uid);
-  await sb.from('chickens').delete().eq('owner_id', uid);
-  await sb.from('eggs').delete().eq('owner_id', uid);
-  await sb.from('collaborators').delete().eq('owner_id', uid);
-
-  const { error } = await sb.rpc('delete_own_account');
-
-  if(error){
-    await sb.from('profiles').delete().eq('id', uid);
-    alert("Your data has been deleted, but your login couldn't be fully removed — the account-deletion function may not be set up in Supabase yet. You can still sign back in to an empty account; re-run db-setup.sql to finish removing the login itself.");
-  } else {
-    alert('Your account and all its data have been permanently deleted.');
-  }
-
-  await logout();
-}
 
 // ---------- PWA ----------
 function registerSW(){
