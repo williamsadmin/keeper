@@ -1,5 +1,5 @@
 // Chicken Keeper service worker — makes the app installable and works offline.
-const CACHE = 'chicken-keeper-v5';
+const CACHE = 'chicken-keeper-v6';
 const SHELL = [
   './',
   './index.html',

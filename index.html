@@ -64,10 +64,10 @@
 
   /* Top nav */
   #app-screen{display:none;}
-  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));border-bottom:1px solid var(--border);}
-  .topbar .brand{font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:.05em;text-transform:uppercase;font-size:15px;display:flex;align-items:center;gap:8px;}
-  .topbar .brand-logo{width:26px;height:26px;border-radius:7px;flex-shrink:0;}
-  .topbar .email{font-size:12px;color:var(--text-dim);}
+  .topbar{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top));border-bottom:1px solid var(--border);}
+  .topbar .brand{font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:16px;display:flex;align-items:center;gap:10px;white-space:nowrap;flex-shrink:0;}
+  .topbar .brand-logo{width:24px;height:24px;border-radius:6px;flex-shrink:0;}
+  .topbar .email{font-size:12px;color:var(--text-dim);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .flock-bar{display:flex;align-items:center;gap:10px;}
   .flock-bar label{margin:0;flex-shrink:0;}
   .flock-bar select{flex:1;}
@@ -255,10 +255,6 @@
 <div id="app-screen">
   <div class="topbar">
     <span class="brand"><img src="icon-192.png" alt="" class="brand-logo">Chicken Keeper</span>
-    <span>
-      <span class="email" id="user-email"></span>
-      <button class="btn secondary" style="padding:6px 10px;font-size:12px;margin-left:8px;" onclick="logout()">Log out</button>
-    </span>
   </div>
 
   <div class="section-nav" id="section-nav">
@@ -1443,6 +1439,7 @@
         <p class="sec-title">Your Account</p>
         <p class="share-note">Logged in as <strong id="account-email-display"></strong>. Your password and account are managed in Home, for all the Williams Administration apps at once.</p>
         <a class="btn secondary full" href="https://home.williamsadmin.co.uk/#account" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">Change password or delete account in Home &#8599;</a>
+        <button class="btn secondary full" style="margin-top:8px;" onclick="logout()">Log out</button>
       </section>
 
       <section>
@@ -2136,7 +2133,8 @@ async function onLoggedIn(user){
   currentUser = user;
   document.getElementById('auth-screen').style.display = 'none';
   document.getElementById('app-screen').style.display = 'block';
-  document.getElementById('user-email').textContent = user.email;
+  const emailEl = document.getElementById('user-email');
+  if(emailEl) emailEl.textContent = user.email;
   loadMainTabsSettings();
   loadHomeQuickLinkSettings();
   applyMainTabsVisibility();
