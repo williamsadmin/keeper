@@ -2146,6 +2146,11 @@ async function onLoggedIn(user){
   await loadFlockData();
   renderAll();
   switchSection('overall');
+  // Linked straight to the egg count (e.g. from Home's reminder).
+  if(window.location.hash === '#eggs'){
+    history.replaceState(null, '', window.location.pathname);
+    goToEggCount();
+  }
 }
 
 async function checkExistingSession(){
