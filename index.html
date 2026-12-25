@@ -53,6 +53,15 @@
   .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--border);}
   .btn.danger{background:var(--danger);color:#203143;}
   .btn.full{width:100%;}
+  /* First time in: choose your own farm or one shared with you */
+  #farm-choice{position:fixed;inset:0;z-index:900;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 30px);}
+  #farm-choice .fc-wrap{max-width:440px;margin:0 auto;}
+  #farm-choice h1{font-size:26px;margin:6px 0 6px;}
+  #farm-choice .fc-sub{color:var(--text-dim, #9FB3C4);font-size:14.5px;line-height:1.45;margin:0 0 22px;}
+  #farm-choice .fc-opt{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;color:var(--text);font:inherit;cursor:pointer;}
+  #farm-choice .fc-opt strong{display:block;font-size:16px;}
+  #farm-choice .fc-opt small{display:block;color:var(--text-dim, #9FB3C4);font-size:13px;margin-top:3px;}
+  #farm-choice .fc-note{font-size:13.5px;line-height:1.45;color:var(--text-dim, #9FB3C4);background:var(--surface-alt);border-radius:10px;padding:12px 14px;margin:16px 0 10px;}
   .btn:disabled{opacity:.4;cursor:not-allowed;}
   .status{font-size:12px;min-height:16px;margin-top:8px;}
   .empty{color:var(--text-dim);font-size:13px;}
@@ -2141,8 +2150,10 @@ async function onLoggedIn(user){
   applyMainTabsVisibility();
 
   await ensureProfile();
-  await acceptPendingInvites();
+  const newlyShared = await acceptPendingInvites();
+  await loadFarmChoice();
   await loadFlocks();
+  await chooseFarmIfNeeded(newlyShared);
   renderFlockSelector();
   await loadFlockData();
   renderAll();
@@ -2208,6 +2219,7 @@ async function ensureProfile(){
   await sb.from('profiles').upsert({ id: currentUser.id, email: currentUser.email.toLowerCase() });
 }
 
+// Returns how many farms were newly shared with you.
 async function acceptPendingInvites(){
   const { data } = await sb.from('collaborators')
     .select('id')
@@ -2215,8 +2227,82 @@ async function acceptPendingInvites(){
     .eq('status', 'pending');
   if(data && data.length){
     const ids = data.map(r => r.id);
-    await sb.from('collaborators').update({ status: 'accepted', accepted_user_id: currentUser.id }).in('id', ids);
+    const { error } = await sb.from('collaborators').update({ status: 'accepted', accepted_user_id: currentUser.id }).in('id', ids);
+    if(!error) return ids.length;
   }
+  return 0;
+}
+
+// ---------- WHICH FARM (first time in) ----------
+// The farm you use is saved on your account (keeper_prefs), so it's the same
+// on every device. The first time in, or when someone newly shares their
+// farm with you, Keeper asks: your own farm, or one shared with you.
+// undefined = couldn't check (offline, or not set up yet); null = never chosen.
+let farmChoice;
+async function loadFarmChoice(){
+  const { data, error } = await sb.from('keeper_prefs').select('*').eq('user_id', currentUser.id).maybeSingle();
+  farmChoice = error ? undefined : (data && data.default_flock) || null;
+  if(farmChoice) try{ localStorage.setItem(flockPrefStorageKey(), farmChoice); } catch(e){}
+}
+async function ownFarmIsEmpty(){
+  const [c, e] = await Promise.all([
+    sb.from('coops').select('id').eq('owner_id', currentUser.id).limit(1),
+    sb.from('eggs').select('id').eq('owner_id', currentUser.id).limit(1)
+  ]);
+  return !(c.data && c.data.length) && !(e.data && e.data.length);
+}
+async function chooseFarmIfNeeded(newlyShared){
+  const chosen = farmChoice || loadDefaultFlockPref();
+  const shared = flocks.filter(f => f.ownerId !== currentUser.id);
+  let ask = newlyShared > 0 && shared.length > 0;
+  if(!chosen && !ask){
+    if(shared.length) ask = true;
+    else if(await ownFarmIsEmpty()) ask = true;
+    else { saveDefaultFlockPref(currentUser.id); return; }   // already using your own farm
+  }
+  if(!ask){
+    // Saved on this phone before it was saved on the account: keep it.
+    if(farmChoice === null && chosen) saveDefaultFlockPref(chosen);
+    return;
+  }
+  const pick = await showFarmChoice();
+  currentFlockOwnerId = pick;
+  const match = flocks.find(f => f.ownerId === pick);
+  currentRole = match ? match.role : 'owner';
+  saveDefaultFlockPref(pick);
+}
+function showFarmChoice(){
+  return new Promise(resolve => {
+    let el = document.getElementById('farm-choice');
+    if(!el){ el = document.createElement('div'); el.id = 'farm-choice'; document.body.appendChild(el); }
+    const paint = () => {
+      const shared = flocks.filter(f => f.ownerId !== currentUser.id);
+      el.innerHTML = `<div class="fc-wrap">
+        <div style="font-size:40px;">🐔</div>
+        <h1>Which farm is yours?</h1>
+        <p class="fc-sub">Keeper remembers this on your account, so it opens the right farm on every device. You can change it any time in Settings → Sharing.</p>
+        ${shared.map(f => `<button class="fc-opt" data-owner="${escapeHtml(f.ownerId)}">
+          <strong>Join ${escapeHtml(f.label.replace(/ \((can edit|view only)\)$/, ''))}'s farm</strong>
+          <small>Shared with you · ${f.role === 'editor' ? 'you can add and edit' : 'view only'}</small></button>`).join('')}
+        <button class="fc-opt" data-owner="${escapeHtml(currentUser.id)}">
+          <strong>${shared.length ? 'Use my own farm' : 'Start my own farm'}</strong>
+          <small>Your own animals, eggs and records${shared.length ? ', separate from the shared one' : ''}</small></button>
+        ${shared.length ? '' : `<div class="fc-note">Joining someone else's farm? Ask them to share it with <strong>${escapeHtml(currentUser.email)}</strong> in Keeper → Settings → Sharing, then tap below.</div>
+          <button class="btn secondary full" id="fc-check">Check for a shared farm</button>
+          <div class="status" id="fc-status" style="margin-top:8px;"></div>`}
+      </div>`;
+      el.querySelectorAll('.fc-opt').forEach(b => b.onclick = () => { el.remove(); resolve(b.dataset.owner); });
+      const check = document.getElementById('fc-check');
+      if(check) check.onclick = async () => {
+        check.disabled = true;
+        await acceptPendingInvites();
+        await loadFlocks();
+        if(flocks.length > 1) paint();
+        else { check.disabled = false; document.getElementById('fc-status').textContent = 'Nothing shared with ' + currentUser.email + ' yet.'; }
+      };
+    };
+    paint();
+  });
 }
 
 // ---------- FLOCKS (sharing scope) ----------
@@ -2262,6 +2348,9 @@ function loadDefaultFlockPref(){
 
 function saveDefaultFlockPref(ownerId){
   try{ localStorage.setItem(flockPrefStorageKey(), ownerId); } catch(e){}
+  farmChoice = ownerId;
+  // And on the account, for every device (quietly skipped if not set up yet).
+  sb.from('keeper_prefs').upsert({ user_id: currentUser.id, default_flock: ownerId, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }).then(() => {}, () => {});
 }
 
 function renderFlockSelector(){
@@ -7945,7 +8034,7 @@ function renderDefaultFlockSelector(){
 function onDefaultFlockChange(){
   const val = document.getElementById('default-flock-select').value;
   saveDefaultFlockPref(val);
-  setStatus('default-flock-status', 'Saved — this flock will open automatically next time you log in.', false);
+  setStatus('default-flock-status', 'Saved to your account — this flock opens on every device.', false);
 }
 
 async function loadCollaborators(){

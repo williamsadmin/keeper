@@ -27,7 +27,7 @@
   const PK = {
     todo_settings: 'owner_id', sales_settings: 'owner_id', livestock_sales_settings: 'owner_id',
     holding_movements_settings: 'owner_id', purchases_settings: 'owner_id',
-    homestead_notification_settings: 'user_id', homestead_apps: 'user_id'
+    homestead_notification_settings: 'user_id', homestead_apps: 'user_id', keeper_prefs: 'user_id'
   };
   // Refreshed every time an app opens online, so not worth sending later.
   const SKIP_OFFLINE = ['profiles'];
@@ -500,8 +500,8 @@
     keeper: ['collaborators', 'eggs', 'chickens', 'health_checks', 'coops', 'breeds', 'customers', 'sales',
       'customer_credits', 'sales_settings', 'livestock_sales_settings', 'livestock_sales', 'offspring_records',
       'head_counts', 'treatments', 'egg_stock_checks', 'holding_movements', 'holding_movements_settings',
-      'purchases', 'purchase_items', 'purchases_settings', 'purchase_item_presets'],
-    fuel: ['fuel_vehicles', 'fuel_fillups'],
+      'purchases', 'purchase_items', 'purchases_settings', 'purchase_item_presets', 'keeper_prefs'],
+    fuel: ['fuel_vehicles', 'fuel_fillups', 'fuel_vehicle_shares'],
     todo: ['todo_items', 'todo_categories', 'todo_settings'],
     gift: ['gift_lists', 'gift_people', 'gift_items', 'gift_list_members']
   };
