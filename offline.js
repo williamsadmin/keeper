@@ -20,13 +20,17 @@
   const script = document.currentScript;
   const showBanner = !(script && script.dataset.banner === 'off');
 
-  const OUTBOX = 'hsOutbox', ERRORS = 'hsSyncErrors', LAST = 'hsLastSync', USER = 'hsOfflineUser';
+  const OUTBOX = 'hsOutbox', ERRORS = 'hsSyncErrors', LAST = 'hsLastSync', USER = 'hsOfflineUser', FILLED = 'hsFilledAt';
+  // Supabase sends at most this many rows at once.
+  const MAX_ROWS = 1000;
   // Tables whose rows are keyed by something other than "id".
   const PK = {
     todo_settings: 'owner_id', sales_settings: 'owner_id', livestock_sales_settings: 'owner_id',
     holding_movements_settings: 'owner_id', purchases_settings: 'owner_id',
     homestead_notification_settings: 'user_id', homestead_apps: 'user_id'
   };
+  // Refreshed every time an app opens online, so not worth sending later.
+  const SKIP_OFFLINE = ['profiles'];
   const OPS = ['select', 'insert', 'update', 'upsert', 'delete'];
   const FILTERS = ['eq', 'neq', 'in', 'gt', 'gte', 'lt', 'lte', 'is'];
   const READ_TIMEOUT = 9000, WRITE_TIMEOUT = 20000;
@@ -113,7 +117,7 @@
     tables = {};
     try{ if(idb) idb.transaction('tables', 'readwrite').objectStore('tables').clear(); } catch(e){}
     dirty.clear();
-    ls.del(OUTBOX); ls.del(ERRORS); ls.del(LAST); ls.del(USER);
+    ls.del(OUTBOX); ls.del(ERRORS); ls.del(LAST); ls.del(USER); ls.del(FILLED);
     emit();
   }
 
@@ -226,8 +230,9 @@
       seen.add(k);
       t[k] = q.cols.trim() === '*' ? copy(r) : { ...(t[k] || {}), ...copy(r) };
     }
-    // Rows that should have come back but didn't have been deleted elsewhere.
-    if(q.ok && q.limit == null){
+    // Rows that should have come back but didn't have been deleted elsewhere
+    // (unless the answer was cut short at Supabase's limit).
+    if(q.ok && q.limit == null && rows.length < MAX_ROWS){
       for(const [k, r] of Object.entries(t)) if(!seen.has(k) && matches(r, q.filters)) delete t[k];
     }
     markDirty(q.table);
@@ -266,6 +271,21 @@
     markDirty(op.table);
     return touched;
   }
+  // An upsert or update that wouldn't change anything already saved.
+  function unchanged(op){
+    const t = tables[op.table];
+    if(!t) return false;
+    const same = (row, patch) => Object.entries(patch).every(([k, v]) => JSON.stringify(row[k]) === JSON.stringify(v));
+    if(op.op === 'upsert'){
+      const by = op.opts && op.opts.onConflict ? op.opts.onConflict.split(',').map(x => x.trim()) : [PK[op.table] || 'id'];
+      return op.rows.every(r => Object.values(t).some(x => by.every(c => r[c] != null && String(x[c]) === String(r[c])) && same(x, r)));
+    }
+    if(op.op === 'update'){
+      const hit = Object.values(t).filter(r => matches(r, op.filters));
+      return hit.length > 0 && hit.every(r => same(r, op.patch));
+    }
+    return false;
+  }
   function opFrom(q){
     const op = { id: uuid(), at: Date.now(), table: q.table, op: q.op, filters: q.filters };
     if(q.op === 'insert' || q.op === 'upsert'){
@@ -295,6 +315,8 @@
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctl && setTimeout(() => ctl.abort(), ms);
     try{
+      // No retrying inside Supabase: a failed connection falls back to the copy.
+      if(typeof builder.retry === 'function') builder = builder.retry(false);
       if(ctl && typeof builder.abortSignal === 'function') builder = builder.abortSignal(ctl.signal);
       return await builder;
     } catch(e){
@@ -320,6 +342,7 @@
     const was = offlineSince;
     offlineSince = null;
     stopProbe();
+    fillAll(true);
     if(was && shownFromCopy){
       backOnline = true;
       setTimeout(() => { backOnline = false; emit(); }, 30000);
@@ -430,6 +453,7 @@
     // Offline: save it on the phone and send it later.
     if(!q.ok) return { data: null, error: offlineError() };
     const op = opFrom(q);
+    if(SKIP_OFFLINE.includes(name) || unchanged(op)) return { data: q.ret ? (q.single || q.maybe ? null : []) : null, error: null, status: 200, offline: true };
     const touched = applyOp(op);
     const box = outbox(); box.push(op); ls.set(OUTBOX, box);
     emit();
@@ -468,6 +492,42 @@
     ls.set(USER, id);
   }
 
+  // ---------- one app: fill the copy for every part at once ----------
+  // In the iPhone app all five parts share one copy, so whichever is opened
+  // first loads everything for the apps in use (Home → Account → Your apps),
+  // and any part then works offline without having been opened before.
+  const APP_TABLES = {
+    keeper: ['collaborators', 'eggs', 'chickens', 'health_checks', 'coops', 'breeds', 'customers', 'sales',
+      'customer_credits', 'sales_settings', 'livestock_sales_settings', 'livestock_sales', 'offspring_records',
+      'head_counts', 'treatments', 'egg_stock_checks', 'holding_movements', 'holding_movements_settings',
+      'purchases', 'purchase_items', 'purchases_settings', 'purchase_item_presets'],
+    fuel: ['fuel_vehicles', 'fuel_fillups'],
+    todo: ['todo_items', 'todo_categories', 'todo_settings'],
+    gift: ['gift_lists', 'gift_people', 'gift_items', 'gift_list_members']
+  };
+  let client = null, filling = false;
+  const inApp = () => window.HS_FILL_ALL === true || location.protocol === 'capacitor:'
+    || !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  async function fillAll(force){
+    if(filling || !client || !inApp() || probablyOffline()) return;
+    const s = storedSession();
+    if(!s) return;
+    if(!force && Date.now() - ls.get(FILLED, 0) < 5 * 60000) return;   // at most every 5 minutes
+    filling = true;
+    try{
+      const res = await client.from('homestead_apps').select('*').eq('user_id', s.user.id);
+      const on = { keeper: true, fuel: true, todo: true, gift: true, ...((res.data && res.data[0]) || {}) };
+      const list = ['homestead_notification_settings', ...Object.keys(APP_TABLES).filter(a => on[a]).flatMap(a => APP_TABLES[a])];
+      let i = 0;
+      const next = async () => { while(i < list.length && !probablyOffline()) await client.from(list[i++]).select('*'); };
+      await Promise.all([next(), next(), next()]);
+      if(!probablyOffline()){ ls.set(FILLED, Date.now()); emit(); }
+    } catch(e){ /* tried again next time */ }
+    finally { filling = false; }
+  }
+  addEventListener('load', () => setTimeout(() => fillAll(false), 2500));
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => fillAll(false), 1500); });
+
   function wrap(client, url, key){
     projectUrl = String(url).replace(/\/+$/, '');
     projectKey = key;
@@ -485,8 +545,19 @@
     const auth = client.auth;
     const realGetSession = auth.getSession.bind(auth);
     // With no connection the login can't be refreshed, but it's still yours.
+    // Supabase keeps trying to refresh an expired login for up to 30
+    // seconds, so don't wait more than a few for it.
     auth.getSession = async () => {
-      const r = await realGetSession();
+      const s = storedSession();
+      const expired = s && s.expires_at && s.expires_at * 1000 < Date.now() + 10000;
+      if(expired && probablyOffline()) return { data: { session: s }, error: null };
+      const real = realGetSession();
+      // A quick check of the connection runs alongside: if it fails, don't wait.
+      const r = expired ? await Promise.race([real, new Promise(res => {
+        setTimeout(() => res(null), 4000);
+        fetch(projectUrl + '/auth/v1/health', { headers: { apikey: projectKey }, cache: 'no-store' }).catch(() => res(null));
+      })]) : await real;
+      if(r === null){ wentOffline(); return { data: { session: s }, error: null }; }
       if(r && r.data && !r.data.session){
         const s = storedSession();
         if(s){ wentOffline(); return { data: { session: s }, error: null }; }
@@ -502,6 +573,7 @@
       }
       if(event === 'SIGNED_OUT') clearAll();
       else if(session && session.user) checkUser(session.user.id);
+      if(event === 'SIGNED_IN') setTimeout(() => fillAll(true), 2000);
       return cb(event, session);
     });
     const realSignOut = auth.signOut.bind(auth);
@@ -516,8 +588,8 @@
 
   const realCreate = S.createClient.bind(S);
   S.createClient = function(url, key, opts){
-    const client = realCreate(url, key, opts);
-    try{ return wrap(client, url, key); } catch(e){ return client; }
+    const c = realCreate(url, key, opts);
+    try{ return (client = wrap(c, url, key)); } catch(e){ return c; }
   };
   ready = loadStore();
 
@@ -558,8 +630,9 @@
         if(!document.body) return;
         el = document.createElement('button');
         el.type = 'button';
-        el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 6px);z-index:2147483000;'
-          + 'max-width:calc(100% - 120px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;'
+        // Bottom middle, above the tab bar and clear of the + buttons.
+        el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:2147483000;'
+          + 'max-width:calc(100% - 170px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;'
           + 'font:700 12px/1.3 system-ui,-apple-system,sans-serif;color:#fff;background:rgba(40,44,56,.96);box-shadow:0 4px 14px rgba(0,0,0,.35);'
           + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;';
         el.addEventListener('click', () => {
