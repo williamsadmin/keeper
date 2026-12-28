@@ -27,10 +27,14 @@
   const PK = {
     todo_settings: 'owner_id', sales_settings: 'owner_id', livestock_sales_settings: 'owner_id',
     holding_movements_settings: 'owner_id', purchases_settings: 'owner_id',
-    homestead_notification_settings: 'user_id', homestead_apps: 'user_id', keeper_prefs: 'user_id'
+    homestead_notification_settings: 'user_id', homestead_apps: 'user_id', keeper_prefs: 'user_id',
+    homestead_profiles: 'user_id'
   };
   // Refreshed every time an app opens online, so not worth sending later.
   const SKIP_OFFLINE = ['profiles'];
+  // Changes that need the server's answer there and then (a username might
+  // be taken; a friend request goes to someone else): never saved for later.
+  const ONLINE_ONLY = ['homestead_profiles', 'homestead_friends'];
   const OPS = ['select', 'insert', 'update', 'upsert', 'delete'];
   const FILTERS = ['eq', 'neq', 'in', 'gt', 'gte', 'lt', 'lte', 'is'];
   const READ_TIMEOUT = 9000, WRITE_TIMEOUT = 20000;
@@ -451,7 +455,7 @@
       }
     }
     // Offline: save it on the phone and send it later.
-    if(!q.ok) return { data: null, error: offlineError() };
+    if(!q.ok || ONLINE_ONLY.includes(name)) return { data: null, error: offlineError() };
     const op = opFrom(q);
     if(SKIP_OFFLINE.includes(name) || unchanged(op)) return { data: q.ret ? (q.single || q.maybe ? null : []) : null, error: null, status: 200, offline: true };
     const touched = applyOp(op);

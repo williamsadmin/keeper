@@ -53,6 +53,11 @@
   .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--border);}
   .btn.danger{background:var(--danger);color:#203143;}
   .btn.full{width:100%;}
+  /* Friends to pick when sharing (Home → Friends) */
+  .friend-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .friend-pick:empty{display:none;}
+  .friend-pick .fp-label{width:100%;font-size:12.5px;color:var(--text-dim);font-weight:600;}
+  .friend-pick button{background:var(--surface-alt);border:1px solid var(--border);border-radius:999px;color:var(--text);font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;cursor:pointer;}
   /* First time in: choose your own farm or one shared with you */
   #farm-choice{position:fixed;inset:0;z-index:900;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 30px);}
   #farm-choice .fc-wrap{max-width:440px;margin:0 auto;}
@@ -1552,6 +1557,7 @@
             </div>
           </div>
           <button class="btn full" onclick="inviteCollaborator()">Send invite</button>
+          <div class="friend-pick" id="share-friends"></div>
           <div class="status" id="share-status"></div>
         </details>
       </section>
@@ -8037,10 +8043,36 @@ function onDefaultFlockChange(){
   setStatus('default-flock-status', 'Saved to your account — this flock opens on every device.', false);
 }
 
+// ---------- FRIENDS (Home → Friends) ----------
+// Friends can be picked when sharing, instead of typing their email.
+let hsFriends = null;
+async function friendsToShareWith(){
+  if(hsFriends) return hsFriends;
+  const { data, error } = await sb.rpc('homestead_friends_list');
+  // Not set up yet, or offline: just the email box.
+  hsFriends = error || !Array.isArray(data) ? [] : data.filter(f => f.status === 'accepted' && f.email);
+  if(error) setTimeout(() => { hsFriends = null; }, 60000);
+  return hsFriends;
+}
+async function showFriendPicker(boxId, inputId, onPick, already){
+  const box = document.getElementById(boxId);
+  if(!box) return;
+  const all = await friendsToShareWith();
+  const list = all.filter(f => !(already || []).includes(f.email));
+  if(!document.body.contains(box)) return;
+  box.innerHTML = list.length
+    ? '<div class="fp-label">Or pick a friend:</div>' + list.map(f =>
+        `<button type="button" data-email="${escapeHtml(f.email)}">${escapeHtml(f.display_name || '@' + f.username)}</button>`).join('')
+    : all.length ? '' : '<div class="fp-label">Tip: add friends in Home → Friends to pick them here.</div>';
+  box.querySelectorAll('button').forEach(b => b.onclick = () => { document.getElementById(inputId).value = b.dataset.email; onPick(); });
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden) hsFriends = null; });
+
 async function loadCollaborators(){
   const { data, error } = await sb.from('collaborators').select('*').eq('owner_id', currentUser.id).order('created_at');
   if(error){ setStatus('share-status', error.message, true); return; }
   renderCollaboratorList(data || []);
+  showFriendPicker('share-friends', 'share-email', inviteCollaborator, (data || []).map(r => r.invited_email));
 }
 
 function renderCollaboratorList(rows){
