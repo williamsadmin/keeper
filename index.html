@@ -58,7 +58,7 @@
   .friend-pick:empty{display:none;}
   .friend-pick .fp-label{width:100%;font-size:12.5px;color:var(--text-dim);font-weight:600;}
   .friend-pick button{background:var(--surface-alt);border:1px solid var(--border);border-radius:999px;color:var(--text);font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;cursor:pointer;}
-  /* First time in: choose your own farm or one shared with you */
+  /* First time in: choose your own smallholding or one shared with you */
   #farm-choice{position:fixed;inset:0;z-index:900;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 30px);}
   #farm-choice .fc-wrap{max-width:440px;margin:0 auto;}
   #farm-choice h1{font-size:26px;margin:6px 0 6px;}
@@ -289,7 +289,7 @@
     <!-- OVERALL TAB -->
     <div id="tab-overall" class="tab-panel active">
       <p class="eyebrow">Home</p>
-      <h1>Your Farm</h1>
+      <h1>Your Smallholding</h1>
       <p class="sub">Every coop and group across your flock &mdash; tap one to open it.</p>
 
       <div class="reminder-banner" id="overall-egg-reminder" style="display:none;cursor:pointer;" onclick="goToEggCount()">Egg count needs doing today! &#x1F95A;</div>
@@ -1279,7 +1279,7 @@
           </div>
         </div>
         <div class="row">
-          <div><label id="movement-other-holding-label">Other holding's name</label><input type="text" id="movement-other-holding-name" placeholder="e.g. Hillside Farm"></div>
+          <div><label id="movement-other-holding-label">Other holding's name</label><input type="text" id="movement-other-holding-name" placeholder="e.g. Hillside Holding"></div>
           <div><label>Other holding's CPH / holding number</label><input type="text" id="movement-other-cph" placeholder="e.g. 12/345/6789"></div>
         </div>
         <div class="row">
@@ -2225,7 +2225,7 @@ async function ensureProfile(){
   await sb.from('profiles').upsert({ id: currentUser.id, email: currentUser.email.toLowerCase() });
 }
 
-// Returns how many farms were newly shared with you.
+// Returns how many smallholdings were newly shared with you.
 async function acceptPendingInvites(){
   const { data } = await sb.from('collaborators')
     .select('id')
@@ -2239,10 +2239,10 @@ async function acceptPendingInvites(){
   return 0;
 }
 
-// ---------- WHICH FARM (first time in) ----------
-// The farm you use is saved on your account (keeper_prefs), so it's the same
+// ---------- WHICH SMALLHOLDING (first time in) ----------
+// The smallholding you use is saved on your account (keeper_prefs), so it's the same
 // on every device. The first time in, or when someone newly shares their
-// farm with you, Keeper asks: your own farm, or one shared with you.
+// smallholding with you, Keeper asks: your own, or one shared with you.
 // undefined = couldn't check (offline, or not set up yet); null = never chosen.
 let farmChoice;
 async function loadFarmChoice(){
@@ -2264,7 +2264,7 @@ async function chooseFarmIfNeeded(newlyShared){
   if(!chosen && !ask){
     if(shared.length) ask = true;
     else if(await ownFarmIsEmpty()) ask = true;
-    else { saveDefaultFlockPref(currentUser.id); return; }   // already using your own farm
+    else { saveDefaultFlockPref(currentUser.id); return; }   // already using your own smallholding
   }
   if(!ask){
     // Saved on this phone before it was saved on the account: keep it.
@@ -2285,16 +2285,16 @@ function showFarmChoice(){
       const shared = flocks.filter(f => f.ownerId !== currentUser.id);
       el.innerHTML = `<div class="fc-wrap">
         <div style="font-size:40px;">🐔</div>
-        <h1>Which farm is yours?</h1>
-        <p class="fc-sub">Keeper remembers this on your account, so it opens the right farm on every device. You can change it any time in Settings → Sharing.</p>
+        <h1>Which smallholding is yours?</h1>
+        <p class="fc-sub">Keeper remembers this on your account, so it opens the right smallholding on every device. You can change it any time in Settings → Sharing.</p>
         ${shared.map(f => `<button class="fc-opt" data-owner="${escapeHtml(f.ownerId)}">
-          <strong>Join ${escapeHtml(f.label.replace(/ \((can edit|view only)\)$/, ''))}'s farm</strong>
+          <strong>Join ${escapeHtml(f.label.replace(/ \((can edit|view only)\)$/, ''))}'s smallholding</strong>
           <small>Shared with you · ${f.role === 'editor' ? 'you can add and edit' : 'view only'}</small></button>`).join('')}
         <button class="fc-opt" data-owner="${escapeHtml(currentUser.id)}">
-          <strong>${shared.length ? 'Use my own farm' : 'Start my own farm'}</strong>
+          <strong>${shared.length ? 'Use my own smallholding' : 'Start my own smallholding'}</strong>
           <small>Your own animals, eggs and records${shared.length ? ', separate from the shared one' : ''}</small></button>
-        ${shared.length ? '' : `<div class="fc-note">Joining someone else's farm? Ask them to share it with <strong>${escapeHtml(currentUser.email)}</strong> in Keeper → Settings → Sharing, then tap below.</div>
-          <button class="btn secondary full" id="fc-check">Check for a shared farm</button>
+        ${shared.length ? '' : `<div class="fc-note">Joining someone else's smallholding? Ask them to share it with <strong>${escapeHtml(currentUser.email)}</strong> in Keeper → Settings → Sharing, then tap below.</div>
+          <button class="btn secondary full" id="fc-check">Check for a shared smallholding</button>
           <div class="status" id="fc-status" style="margin-top:8px;"></div>`}
       </div>`;
       el.querySelectorAll('.fc-opt').forEach(b => b.onclick = () => { el.remove(); resolve(b.dataset.owner); });
