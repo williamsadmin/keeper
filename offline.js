@@ -668,3 +668,182 @@
     if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   }
 })();
+
+// ---------- SHARED LOOK: pop-ups, password eyes, the way back to Home ----------
+// In every Homestead page (the websites and the app), so they all match.
+(function(){
+  const inApp = () => location.protocol === 'capacitor:'
+    || !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.9M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></svg>';
+  const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+  // Each app names its colours a little differently (Keeper most of all).
+  const CSS = `
+.hs-dlg-bg{position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .15s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);}
+.hs-dlg-bg.on{opacity:1;}
+.hs-dlg{width:100%;max-width:340px;background:var(--surface,#1B1E27);color:var(--text,#EEF1F6);border:1px solid var(--border,#2B2F3A);border-radius:18px;padding:20px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5);transform:scale(.96);transition:transform .15s;font-family:inherit;}
+.hs-dlg-bg.on .hs-dlg{transform:none;}
+.hs-dlg h2{font-size:17px;font-weight:800;line-height:1.3;margin:0 0 6px;letter-spacing:-.01em;overflow-wrap:anywhere;}
+.hs-dlg p{font-size:14.5px;line-height:1.45;margin:0;color:var(--dim,var(--text-dim,#9AA1B2));white-space:pre-line;overflow-wrap:anywhere;}
+.hs-dlg .hs-dlg-btns{display:flex;gap:10px;margin-top:18px;}
+.hs-dlg button{flex:1;font:inherit;font-size:15px;font-weight:800;border-radius:12px;padding:12px 10px;cursor:pointer;border:1px solid var(--border,#2B2F3A);background:transparent;color:var(--text,#EEF1F6);}
+.hs-dlg button.ok{border-color:transparent;background:var(--accent,var(--amber,#A78BFA));color:var(--ink,#111);}
+.hs-dlg button.ok.danger{background:var(--bad,var(--danger,#FF6B6B));color:#fff;}
+.hs-dlg button:active{transform:translateY(1px);}
+.hs-dlg button:focus{outline:none;}
+.hs-dlg button:focus-visible{outline:2px solid var(--text,#fff);outline-offset:2px;}
+.hs-pw{position:relative;display:block;}
+.hs-pw > input{width:100%;padding-right:46px !important;}
+.hs-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;margin:0;color:var(--dim,var(--text-dim,#9AA1B2));cursor:pointer;border-radius:10px;}
+.hs-eye svg{width:20px;height:20px;}
+.hs-eye:active{opacity:.6;}
+.hs-web-home{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-right:2px;border-radius:9px;color:inherit;text-decoration:none;opacity:.85;flex-shrink:0;}
+.hs-web-home svg{width:20px;height:20px;}
+.hs-web-home:active{opacity:.5;}
+.hs-web-auth-home{display:flex;width:max-content;align-items:center;gap:2px;margin:0 0 18px -4px;font-weight:700;font-size:15px;color:inherit;opacity:.8;text-decoration:none;}
+.hs-web-auth-home svg{width:20px;height:20px;}`;
+
+  // A pop-up that looks like the app. "Title?\n\nMore" or "Title? More"
+  // splits into a heading and a line under it. Resolves true for OK.
+  // The button says what it does, from the question being asked.
+  const DANGER = /^(delete|remove|leave|stop|clear|log out|last check|really|block)\b/i;
+  const LABELS = { delete: 'Delete', remove: 'Remove', leave: 'Leave', stop: 'Stop', clear: 'Clear', 'log out': 'Log out', undo: 'Undo',
+    unblock: 'Unblock', block: 'Block', send: 'Send', make: 'Make it', move: 'Move', mark: 'Mark', merge: 'Merge', show: 'Show',
+    save: 'Save', finish: 'Finish', really: 'Delete', 'last check': 'Delete' };
+  function question(msg){
+    const m = msg.match(/(?:^|[.!:]\s+|\n)([^.!?\n]*\?)/);
+    return (m ? m[1] : msg).trim();
+  }
+  function words(msg){
+    const first = (question(msg).match(/^[A-Za-z']+(?:\s+(?:out|check))?/) || [''])[0].toLowerCase();
+    return LABELS[first] || LABELS[first.split(' ')[0]] || 'OK';
+  }
+  function dialog(message, opts, withCancel){
+    opts = opts || {};
+    let msg = String(message == null ? '' : message), title, body = '';
+    const cut = msg.indexOf('\n\n');
+    if(cut > 0){ title = msg.slice(0, cut); body = msg.slice(cut + 2); }
+    else {
+      const q = msg.search(/[?.!]\s+(?=[A-Z"'(])/);
+      if(q > 0 && q < msg.length - 2){ title = msg.slice(0, q + 1); body = msg.slice(q + 1).trim(); }
+      else title = msg;
+    }
+    if(/^Last check: /.test(title)){ title = title.slice(12); title = title[0].toUpperCase() + title.slice(1); }
+    const okText = opts.ok || (withCancel ? words(msg) : 'OK');
+    const danger = opts.danger != null ? opts.danger : withCancel && (DANGER.test(question(msg)) || /^last check/i.test(msg));
+    return new Promise(resolve => {
+      const prev = document.activeElement;
+      const bg = document.createElement('div');
+      bg.className = 'hs-dlg-bg';
+      bg.innerHTML = '<div class="hs-dlg" role="alertdialog" aria-modal="true"><h2></h2><p></p><div class="hs-dlg-btns"></div></div>';
+      bg.querySelector('h2').textContent = title;
+      const p = bg.querySelector('p');
+      if(body) p.textContent = body; else p.remove();
+      const btns = bg.querySelector('.hs-dlg-btns');
+      const done = v => {
+        document.removeEventListener('keydown', key, true);
+        bg.classList.remove('on');
+        setTimeout(() => bg.remove(), 160);
+        try{ prev && prev.focus && prev.focus({ preventScroll: true }); } catch(e){}
+        resolve(v);
+      };
+      if(withCancel){
+        const c = document.createElement('button');
+        c.type = 'button'; c.textContent = opts.cancel || 'Cancel';
+        c.onclick = () => done(false);
+        btns.appendChild(c);
+      }
+      const ok = document.createElement('button');
+      ok.type = 'button'; ok.className = 'ok' + (danger ? ' danger' : ''); ok.textContent = okText;
+      ok.onclick = () => done(true);
+      btns.appendChild(ok);
+      bg.addEventListener('click', e => { if(e.target === bg) done(!withCancel); });
+      const key = e => {
+        if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); done(!withCancel); }
+        else if(e.key === 'Enter' && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.hs-dlg'))){ e.preventDefault(); e.stopPropagation(); done(true); }
+      };
+      document.addEventListener('keydown', key, true);
+      (document.body || document.documentElement).appendChild(bg);
+      // Off the page's buttons and boxes, so the keyboard goes and a second tap can't land underneath.
+      try{ document.activeElement && document.activeElement.blur && document.activeElement.blur(); } catch(e){}
+      requestAnimationFrame(() => bg.classList.add('on'));
+    });
+  }
+  window.hsConfirm = (message, opts) => dialog(message, opts, true);
+  window.hsAlert = (message, opts) => dialog(message, opts, false);
+
+  // An eye on every password box, to see what you've typed.
+  function eye(input){
+    if(input.dataset.hsEye || !input.parentNode) return;
+    input.dataset.hsEye = '1';
+    const wrap = document.createElement('span');
+    wrap.className = 'hs-pw';
+    const cs = getComputedStyle(input);
+    wrap.style.margin = cs.margin;
+    if(cs.display === 'none') wrap.style.display = 'none';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    input.style.margin = '0';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'hs-eye'; b.tabIndex = -1;
+    const show = on => {
+      input.type = on ? 'text' : 'password';
+      b.innerHTML = on ? EYE_OFF : EYE;
+      b.setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+    };
+    show(false);
+    // Keep the keyboard up (and the cursor where it was) when tapping it.
+    b.addEventListener('pointerdown', e => e.preventDefault());
+    b.addEventListener('click', () => {
+      const at = input.selectionStart;
+      show(input.type === 'password');
+      if(document.activeElement === input && at != null){ try{ input.setSelectionRange(at, at); } catch(e){} }
+    });
+    wrap.appendChild(b);
+    // Hidden again when the form's sent, so phones still offer to save it.
+    const form = input.form;
+    if(form && !form.dataset.hsEye){
+      form.dataset.hsEye = '1';
+      form.addEventListener('submit', () => form.querySelectorAll('.hs-pw > input').forEach(i => { i.type = 'password'; }), true);
+    }
+    input.addEventListener('hs-hide', () => show(false));
+  }
+  const eyes = root => (root.querySelectorAll ? root.querySelectorAll('input[type=password]') : []).forEach(eye);
+
+  // On the websites, a way back to Home at the top left of every app (the
+  // app adds its own).
+  function homeLinks(){
+    if(inApp()) return;
+    const onHome = location.hostname === 'home.williamsadmin.co.uk';
+    const path = location.pathname.replace(/index\.html$/, '');
+    if(onHome && path === '/') return;
+    const href = onHome ? '/' : 'https://home.williamsadmin.co.uk/';
+    const brand = document.querySelector('.brand');
+    if(brand && !brand.querySelector('.hs-web-home')){
+      const a = document.createElement('a');
+      a.className = 'hs-web-home'; a.href = href; a.setAttribute('aria-label', 'Back to Home'); a.title = 'Home';
+      a.innerHTML = CHEV;
+      brand.insertBefore(a, brand.firstChild);
+      brand.style.cursor = 'pointer';
+      brand.addEventListener('click', e => { if(!e.target.closest('a')) location.href = href; });
+    }
+    const auth = document.getElementById('auth-screen');
+    if(auth && !auth.querySelector('.hs-web-auth-home')){
+      const a = document.createElement('a');
+      a.className = 'hs-web-auth-home'; a.href = href;
+      a.innerHTML = CHEV + 'Home';
+      auth.insertBefore(a, auth.firstChild);
+    }
+  }
+
+  function start(){
+    const st = document.createElement('style');
+    st.textContent = CSS;
+    document.head.appendChild(st);
+    eyes(document);
+    new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => { if(n.nodeType === 1){ if(n.matches && n.matches('input[type=password]')) eye(n); else eyes(n); } })))
+      .observe(document.body, { childList: true, subtree: true });
+    homeLinks();
+  }
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();

@@ -2756,7 +2756,7 @@ async function saveEggEntry(){
 
   let error;
   if(editingEggDate){
-    if(rows.every(r => !r.total) && !confirm(`Remove all egg entries for ${formatDateNice(editingEggDate)}?`)) return;
+    if(rows.every(r => !r.total) && !await hsConfirm(`Remove all egg entries for ${formatDateNice(editingEggDate)}?`)) return;
     // Existing entries are updated in place, not re-created, so they keep
     // their created_at -- stock checks use it as the "since" boundary.
     const groups = eggDayGroups(state.eggs.filter(e => e.date === editingEggDate));
@@ -2813,7 +2813,7 @@ async function deleteEggDay(date){
   const entries = state.eggs.filter(e => e.date === date && eggMatchesCoopFilter(e));
   if(!entries.length) return;
   const coopNames = eggDayGroups(entries).map(g => eggGroupLabel(g.key)).join(' and ');
-  if(!confirm(`Delete ${coopNames} eggs for ${formatDateNice(date)}?`)) return;
+  if(!await hsConfirm(`Delete ${coopNames} eggs for ${formatDateNice(date)}?`)) return;
   const { error } = await sb.from('eggs').delete().in('id', entries.map(e => e.id));
   if(error){ setStatus('egg-status', error.message, true); return; }
   if(editingEggDate === date) resetEggForm();
@@ -3117,7 +3117,7 @@ async function saveEggStockCheck(){
 }
 
 async function deleteEggStockCheck(id){
-  if(!confirm('Delete this stock check?')) return;
+  if(!await hsConfirm('Delete this stock check?')) return;
   const { error } = await sb.from('egg_stock_checks').delete().eq('id', id);
   if(error) return;
   await loadFlockData();
@@ -3330,7 +3330,7 @@ function cancelEditBreed(){
 }
 
 async function deleteBreed(id){
-  if(!confirm('Delete this breed?')) return;
+  if(!await hsConfirm('Delete this breed?')) return;
   const { error } = await sb.from('breeds').delete().eq('id', id);
   if(error){ setStatus('breed-status', error.message, true); return; }
   if(editingBreedId === id) resetBreedForm();
@@ -4438,7 +4438,7 @@ async function adjustOffspring(id, gender, delta){
 }
 
 async function deleteOffspringRecord(id){
-  if(!confirm("Delete this year's offspring record?")) return;
+  if(!await hsConfirm("Delete this year's offspring record?")) return;
   const { error } = await sb.from('offspring_records').delete().eq('id', id);
   if(error) return;
   await loadFlockData();
@@ -4446,7 +4446,7 @@ async function deleteOffspringRecord(id){
 }
 
 async function deleteChicken(id){
-  if(!confirm('Delete this animal?')) return;
+  if(!await hsConfirm('Delete this animal?')) return;
   const { error } = await sb.from('chickens').delete().eq('id', id);
   if(error){ setStatus('chicken-status', error.message, true); return; }
   if(editingChickenId === id) resetChickenForm();
@@ -4941,7 +4941,7 @@ function renderHeadCountHistory(){
 }
 
 async function deleteHeadCount(id){
-  if(!confirm('Delete this head count record?')) return;
+  if(!await hsConfirm('Delete this head count record?')) return;
   const { error } = await sb.from('head_counts').delete().eq('id', id);
   if(error) return;
   await loadFlockData();
@@ -5114,7 +5114,7 @@ function renderTreatmentHistory(){
 }
 
 async function deleteTreatment(id){
-  if(!confirm('Delete this treatment record?')) return;
+  if(!await hsConfirm('Delete this treatment record?')) return;
   const { error } = await sb.from('treatments').delete().eq('id', id);
   if(error) return;
   await loadFlockData();
@@ -5137,7 +5137,7 @@ async function addCoop(){
 async function deleteCoop(id){
   const coop = state.coops.find(c => c.id === id);
   const word = coopWordFor(coop ? coop.category : currentCategory).toLowerCase();
-  if(!confirm(`Delete this ${word}? Animals in it will become Unassigned.`)) return;
+  if(!await hsConfirm(`Delete this ${word}? Animals in it will become Unassigned.`)) return;
   const { error } = await sb.from('coops').delete().eq('id', id);
   if(error){ setStatus('coop-status', error.message, true); return; }
   await loadFlockData();
@@ -5438,7 +5438,7 @@ function saveCurrentHcBird(){
 async function finishHealthCheckSession(){
   if(!hcSession) return;
   if(hcSession.current){
-    if(!confirm("You have a bird in progress that hasn't been saved yet. Finish anyway and discard it?")) return;
+    if(!await hsConfirm("You have a bird in progress that hasn't been saved yet. Finish anyway and discard it?")) return;
   }
   if(!hcSession.completed.length){ setStatus('hc-picker-status', 'Check at least one bird before finishing.', true); return; }
 
@@ -5719,7 +5719,7 @@ function renderHealthHistory(){
 }
 
 async function deleteHealthCheck(id){
-  if(!confirm('Delete this health check record?')) return;
+  if(!await hsConfirm('Delete this health check record?')) return;
   const { error } = await sb.from('health_checks').delete().eq('id', id);
   if(error){ setStatus('hc-status', error.message, true); return; }
   if(editingHc && editingHc.recordId === String(id)) editingHc = null;
@@ -6616,7 +6616,7 @@ async function saveCustomer(){
 
 async function deleteCustomer(id){
   if(!id) return;
-  if(!confirm('Delete this customer? Their past sales are kept but unlinked from a customer.')) return;
+  if(!await hsConfirm('Delete this customer? Their past sales are kept but unlinked from a customer.')) return;
   const { error } = await sb.from('customers').delete().eq('id', id);
   if(error){ setStatus('customer-status', error.message, true); return; }
   await loadFlockData();
@@ -6680,7 +6680,7 @@ async function saveCredit(){
 }
 
 async function deleteCredit(id){
-  if(!confirm('Delete this credit entry?')) return;
+  if(!await hsConfirm('Delete this credit entry?')) return;
   const { error } = await sb.from('customer_credits').delete().eq('id', id);
   if(error){ setStatus('credit-status', error.message, true); return; }
   await loadFlockData();
@@ -6779,7 +6779,7 @@ async function saveEditedSale(key){
   const kept = lines.filter(l => l.qty > 0);
   const removedIds = lines.filter(l => l.id && !l.qty).map(l => l.id);
   if(!kept.length){
-    if(!confirm('Every quantity is 0. Delete this sale?')) return;
+    if(!await hsConfirm('Every quantity is 0. Delete this sale?')) return;
   } else if(poultryCoopsForEggForm().length && kept.some(l => !l.coopId)){
     setStatus('edit-sale-status', 'Pick which coop each line is from.', true); return;
   }
@@ -6821,7 +6821,7 @@ async function saveEditedSale(key){
 async function deleteSale(key){
   const group = saleGroupByKey(key);
   if(!group) return;
-  if(!confirm(group.lines.length > 1 ? `Delete this sale? It covers ${group.lines.length} coops.` : 'Delete this sale record?')) return;
+  if(!await hsConfirm(group.lines.length > 1 ? `Delete this sale? It covers ${group.lines.length} coops.` : 'Delete this sale record?')) return;
   const { error } = await sb.from('sales').delete().in('id', group.lines.map(s => s.id));
   if(error) return;
   await loadFlockData();
@@ -7186,7 +7186,7 @@ async function saveEditedLsSale(id){
 }
 
 async function deleteLsSale(id){
-  if(!confirm('Delete this sale record?')) return;
+  if(!await hsConfirm('Delete this sale record?')) return;
   const { error } = await sb.from('livestock_sales').delete().eq('id', id);
   if(error) return;
   await loadFlockData();
@@ -7405,7 +7405,7 @@ function renderMovementsHistoryList(){
 }
 
 async function deleteMovement(id){
-  if(!confirm('Delete this movement?')) return;
+  if(!await hsConfirm('Delete this movement?')) return;
   const { error } = await sb.from('holding_movements').delete().eq('id', id);
   if(error) return;
   await loadFlockData();
@@ -7630,7 +7630,7 @@ function renderPurchasesHistoryList(){
 }
 
 async function deletePurchase(id){
-  if(!confirm('Delete this purchase and its items?')) return;
+  if(!await hsConfirm('Delete this purchase and its items?')) return;
   const { error } = await sb.from('purchase_items').delete().eq('purchase_id', id);
   if(error) return;
   const { error: error2 } = await sb.from('purchases').delete().eq('id', id);
@@ -7923,7 +7923,7 @@ async function savePurchasePreset(){
 }
 
 async function deletePurchasePreset(id){
-  if(!confirm('Delete this preset?')) return;
+  if(!await hsConfirm('Delete this preset?')) return;
   const { error } = await sb.from('purchase_item_presets').delete().eq('id', id);
   if(error) return;
   if(editingPresetId === id) resetPurchasePresetForm();
@@ -8125,7 +8125,7 @@ async function changeCollaboratorRole(id, role){
 }
 
 async function removeCollaborator(id){
-  if(!confirm("Remove this person's access?")) return;
+  if(!await hsConfirm("Remove this person's access?")) return;
   await sb.from('collaborators').delete().eq('id', id);
   loadCollaborators();
 }
