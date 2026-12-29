@@ -507,7 +507,8 @@
       'purchases', 'purchase_items', 'purchases_settings', 'purchase_item_presets', 'keeper_prefs'],
     fuel: ['fuel_vehicles', 'fuel_fillups', 'fuel_vehicle_shares'],
     todo: ['todo_items', 'todo_categories', 'todo_settings'],
-    gift: ['gift_lists', 'gift_people', 'gift_items', 'gift_list_members']
+    gift: ['gift_lists', 'gift_people', 'gift_items', 'gift_list_members'],
+    wishlist: ['wishlists', 'wishlist_items']
   };
   let client = null, filling = false;
   const inApp = () => window.HS_FILL_ALL === true || location.protocol === 'capacitor:'
@@ -520,7 +521,7 @@
     filling = true;
     try{
       const res = await client.from('homestead_apps').select('*').eq('user_id', s.user.id);
-      const on = { keeper: true, fuel: true, todo: true, gift: true, ...((res.data && res.data[0]) || {}) };
+      const on = { keeper: true, fuel: true, todo: true, gift: true, wishlist: true, ...((res.data && res.data[0]) || {}) };
       const list = ['homestead_notification_settings', ...Object.keys(APP_TABLES).filter(a => on[a]).flatMap(a => APP_TABLES[a])];
       let i = 0;
       const next = async () => { while(i < list.length && !probablyOffline()) await client.from(list[i++]).select('*'); };
