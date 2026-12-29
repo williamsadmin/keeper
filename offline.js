@@ -34,7 +34,7 @@
   const SKIP_OFFLINE = ['profiles'];
   // Changes that need the server's answer there and then (a username might
   // be taken; a friend request goes to someone else): never saved for later.
-  const ONLINE_ONLY = ['homestead_profiles', 'homestead_friends'];
+  const ONLINE_ONLY = ['homestead_profiles', 'homestead_friends', 'homestead_blocks'];
   const OPS = ['select', 'insert', 'update', 'upsert', 'delete'];
   const FILTERS = ['eq', 'neq', 'in', 'gt', 'gte', 'lt', 'lte', 'is'];
   const READ_TIMEOUT = 9000, WRITE_TIMEOUT = 20000;
