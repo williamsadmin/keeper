@@ -235,9 +235,11 @@
   <h1 id="auth-title">Log in</h1>
   <p class="sub" style="margin-bottom:16px;">Egg counts, your flock and health checks — saved to your account and shareable with others.</p>
   <section>
-    <div class="row"><div><label>Email</label><input type="email" id="auth-email" autocomplete="email"></div></div>
-    <div class="row"><div><label>Password</label><input type="password" id="auth-password" autocomplete="current-password"></div></div>
-    <button class="btn full" id="auth-submit-btn" onclick="submitAuth()">Log in</button>
+    <form id="auth-form" method="post" action="#" onsubmit="event.preventDefault(); submitAuth();">
+      <div class="row"><div><label>Email</label><input type="email" id="auth-email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false"></div></div>
+      <div class="row"><div><label>Password</label><input type="password" id="auth-password" name="password" autocomplete="current-password"></div></div>
+      <button class="btn full" id="auth-submit-btn" type="submit">Log in</button>
+    </form>
     <div class="status" id="auth-status"></div>
     <div class="toggle-row" id="auth-toggle">
       Don't have an account? <a onclick="toggleAuthMode()">Sign up</a>
@@ -2058,6 +2060,7 @@ function toggleAuthMode(){
   isSignup = !isSignup;
   document.getElementById('auth-title').textContent = isSignup ? 'Sign up' : 'Log in';
   document.getElementById('auth-submit-btn').textContent = isSignup ? 'Sign up' : 'Log in';
+  document.getElementById('auth-password').autocomplete = isSignup ? 'new-password' : 'current-password';   // phones suggest a strong one
   document.getElementById('auth-toggle').innerHTML = isSignup
     ? 'Already have an account? <a onclick="toggleAuthMode()">Log in</a>'
     : "Don't have an account? <a onclick=\"toggleAuthMode()\">Sign up</a>";
