@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
 <title>Chicken Keeper</title>
 <meta name="description" content="Egg counts, your flock, and health checks — all in one place.">
-<meta name="theme-color" content="#172433">
+<meta name="theme-color" content="#0B121C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -19,8 +19,8 @@
 <script src="offline.js"></script>
 <style>
   :root{
-    /* Keeper's own navy, a shade deeper to sit with Home; accents unchanged */
-    --bg:#172433; --surface:#1E3044; --surface-alt:#253A51; --border:#31506D;
+    /* Dark like Home, in shades of Keeper's navy; accents unchanged */
+    --bg:#0B121C; --surface:#121C2A; --surface-alt:#192638; --border:#253650;
     --text:#F5F8F9; --text-dim:#9FB3C4; --amber:#A49F68; --amber-dim:rgba(164,159,104,.16);
     --teal:#43C6AC; --danger:#E2574C; --green:#6CC24A; --ink:#203143;
   }
@@ -100,7 +100,7 @@
   .role-badge.editor{background:var(--amber-dim);color:var(--amber);}
   .role-badge.viewer{background:rgba(67,198,172,.14);color:var(--teal);}
   /* The five main parts: a bar along the bottom, like the other apps */
-  .section-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(23,36,51,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
+  .section-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(11,18,28,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
   .section-btn{
     flex:1;background:none;border:none;color:var(--text-dim);font-family:inherit;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-width:0;
@@ -110,7 +110,7 @@
   .section-btn .section-label{font-size:11px;font-weight:700;white-space:nowrap;}
   .section-btn.active{color:var(--amber);}
   /* Each part's pages: pills along the top, which stay put as you scroll */
-  .tabbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:20;background:rgba(23,36,51,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px 16px;top:env(safe-area-inset-top);border-bottom:1px solid var(--border);}
+  .tabbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:20;background:rgba(11,18,28,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px 16px;top:env(safe-area-inset-top);border-bottom:1px solid var(--border);}
   .tabbar::-webkit-scrollbar{display:none;}
   .tabbar button{
     flex:none;background:var(--surface);border:1px solid var(--border);color:var(--text-dim);border-radius:999px;
