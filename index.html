@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
 <title>Chicken Keeper</title>
 <meta name="description" content="Egg counts, your flock, and health checks — all in one place.">
-<meta name="theme-color" content="#203143">
+<meta name="theme-color" content="#0F120E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,44 +14,53 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chickens">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="offline.js"></script>
 <style>
   :root{
-    --bg:#203143; --surface:#1F3D54; --surface-alt:#24455E; --border:#2E5573;
-    --text:#F5F8F9; --text-dim:#9FB3C4; --amber:#A49F68; --amber-dim:#3A462C;
-    --teal:#43C6AC; --danger:#E2574C; --green:#6CC24A;
+    /* Home's dark neutrals (with a hint of green), Keeper's own accents */
+    --bg:#0F120E; --surface:#171B15; --surface-alt:#1F241D; --border:#2B3227;
+    --text:#EEF2EA; --text-dim:#99A393; --amber:#A49F68; --amber-dim:rgba(164,159,104,.15);
+    --teal:#43C6AC; --danger:#E2574C; --green:#6CC24A; --ink:#14160C;
   }
   *{box-sizing:border-box;}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
-  .wrap{max-width:680px;margin:0 auto;padding:20px 16px 60px;}
-  .eyebrow{font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin:0 0 6px;}
-  h1{font-family:'Oswald',sans-serif;font-size:26px;font-weight:600;letter-spacing:.01em;margin:0 0 6px;text-transform:uppercase;}
-  .sub{color:var(--text-dim);font-size:14px;margin:0 0 4px;line-height:1.5;}
-  section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;}
-  .sec-title{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin:0 0 12px;}
-  summary.sec-title{cursor:pointer;user-select:none;margin:0;}
-  summary.sec-title::marker{color:var(--amber);}
-  details[open] summary.sec-title{margin-bottom:12px;}
-  .quick-add-row{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
-  .quick-add-row > details{flex:1;min-width:150px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;}
-  label{font-size:12px;color:var(--text-dim);display:block;margin-bottom:4px;}
-  input[type=text], input[type=number], input[type=date], input[type=email], input[type=password], select{
-    background:var(--surface-alt);border:1px solid var(--border);color:var(--text);border-radius:7px;
-    padding:9px 10px;font-size:14px;font-family:inherit;width:100%;
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;}
+  button{font-family:inherit;}
+  .wrap{max-width:680px;margin:0 auto;padding:18px 16px calc(110px + env(safe-area-inset-bottom));}
+  .eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);margin:0 0 4px;}
+  h1{font-size:28px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;line-height:1.15;}
+  .sub{color:var(--text-dim);font-size:14.5px;margin:0 0 14px;line-height:1.5;}
+  section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;}
+  .sec-title{font-size:16px;font-weight:800;letter-spacing:-.01em;color:var(--text);margin:0 0 12px;}
+  summary.sec-title{cursor:pointer;user-select:none;margin:0;list-style:none;position:relative;padding-right:28px;}
+  summary.sec-title::-webkit-details-marker{display:none;}
+  summary.sec-title::after{content:'';position:absolute;right:4px;top:50%;margin-top:-6px;width:8px;height:8px;border-right:2px solid var(--text-dim);border-bottom:2px solid var(--text-dim);transform:rotate(45deg);transition:transform .2s;}
+  details[open] > summary.sec-title::after{transform:rotate(-135deg);margin-top:-2px;}
+  details[open] summary.sec-title{margin-bottom:14px;}
+  .quick-add-row{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+  .quick-add-row > details{flex:1;min-width:150px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;}
+  label{font-size:13px;font-weight:600;color:var(--text-dim);display:block;margin-bottom:6px;}
+  input[type=text], input[type=number], input[type=date], input[type=email], input[type=password], input[type=search], select{
+    background:var(--surface-alt);border:1px solid var(--border);color:var(--text);border-radius:12px;
+    padding:11px 12px;font-size:16px;font-family:inherit;width:100%;min-height:46px;
   }
+  select{appearance:none;-webkit-appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,var(--text-dim) 50%),linear-gradient(135deg,var(--text-dim) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;}
+  input[type=date]{-webkit-appearance:none;appearance:none;}
   textarea{
-    background:var(--surface-alt);border:1px solid var(--border);color:var(--text);border-radius:7px;
-    padding:9px 10px;font-size:13px;font-family:inherit;width:100%;resize:vertical;min-height:60px;
+    background:var(--surface-alt);border:1px solid var(--border);color:var(--text);border-radius:12px;
+    padding:11px 12px;font-size:16px;font-family:inherit;width:100%;resize:vertical;min-height:70px;
   }
   input:focus, select:focus, textarea:focus{outline:2px solid var(--amber);outline-offset:1px;}
-  .row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  input::placeholder, textarea::placeholder{color:#6B7466;}
+  input[type=number]{-moz-appearance:textfield;}
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+  .row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
   .row > div{flex:1;min-width:140px;}
-  .btn{background:var(--amber);color:#203143;border:none;border-radius:7px;padding:10px 16px;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;}
+  .btn{background:var(--amber);color:var(--ink);border:none;border-radius:12px;padding:13px 16px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;line-height:1.25;}
   .btn:active{transform:translateY(1px);}
-  .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--border);}
-  .btn.danger{background:var(--danger);color:#203143;}
+  .btn.secondary{background:var(--surface-alt);color:var(--text);border:1px solid var(--border);font-weight:700;}
+  .btn.danger{background:var(--danger);color:var(--ink);}
   .btn.full{width:100%;}
   /* Friends to pick when sharing (Home → Friends) */
   .friend-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
@@ -62,14 +71,14 @@
   #farm-choice{position:fixed;inset:0;z-index:900;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 30px);}
   #farm-choice .fc-wrap{max-width:440px;margin:0 auto;}
   #farm-choice h1{font-size:26px;margin:6px 0 6px;}
-  #farm-choice .fc-sub{color:var(--text-dim, #9FB3C4);font-size:14.5px;line-height:1.45;margin:0 0 22px;}
+  #farm-choice .fc-sub{color:var(--text-dim);font-size:14.5px;line-height:1.45;margin:0 0 22px;}
   #farm-choice .fc-opt{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;color:var(--text);font:inherit;cursor:pointer;}
   #farm-choice .fc-opt strong{display:block;font-size:16px;}
-  #farm-choice .fc-opt small{display:block;color:var(--text-dim, #9FB3C4);font-size:13px;margin-top:3px;}
-  #farm-choice .fc-note{font-size:13.5px;line-height:1.45;color:var(--text-dim, #9FB3C4);background:var(--surface-alt);border-radius:10px;padding:12px 14px;margin:16px 0 10px;}
+  #farm-choice .fc-opt small{display:block;color:var(--text-dim);font-size:13px;margin-top:3px;}
+  #farm-choice .fc-note{font-size:13.5px;line-height:1.45;color:var(--text-dim);background:var(--surface-alt);border-radius:10px;padding:12px 14px;margin:16px 0 10px;}
   .btn:disabled{opacity:.4;cursor:not-allowed;}
-  .status{font-size:12px;min-height:16px;margin-top:8px;}
-  .empty{color:var(--text-dim);font-size:13px;}
+  .status{font-size:13px;font-weight:600;min-height:16px;margin-top:8px;}
+  .empty{color:var(--text-dim);font-size:14px;}
 
   /* Auth screen */
   #auth-screen, #reset-screen{max-width:380px;margin:calc(60px + env(safe-area-inset-top)) auto 0;padding:0 16px;}
@@ -79,42 +88,46 @@
 
   /* Top nav */
   #app-screen{display:none;}
-  .topbar{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top));border-bottom:1px solid var(--border);}
-  .topbar .brand{font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:16px;display:flex;align-items:center;gap:10px;white-space:nowrap;flex-shrink:0;}
-  .topbar .brand-logo{width:24px;height:24px;border-radius:6px;flex-shrink:0;}
+  body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:40;}
+  .topbar{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:10px 16px 6px;padding-top:calc(10px + env(safe-area-inset-top));max-width:680px;margin:0 auto;}
+  .topbar .brand{font-weight:800;letter-spacing:-.01em;font-size:18px;display:flex;align-items:center;gap:10px;white-space:nowrap;flex-shrink:0;}
+  .topbar .brand-logo{width:28px;height:28px;border-radius:8px;flex-shrink:0;}
   .topbar .email{font-size:12px;color:var(--text-dim);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .flock-bar{display:flex;align-items:center;gap:10px;}
   .flock-bar label{margin:0;flex-shrink:0;}
   .flock-bar select{flex:1;}
   .role-badge{flex-shrink:0;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:5px 10px;border-radius:20px;background:var(--surface-alt);color:var(--text-dim);white-space:nowrap;}
   .role-badge.editor{background:var(--amber-dim);color:var(--amber);}
-  .role-badge.viewer{background:#3A3F4D;color:var(--teal);}
-  .section-nav{display:flex;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:21;}
+  .role-badge.viewer{background:rgba(67,198,172,.14);color:var(--teal);}
+  /* The five main parts: a bar along the bottom, like the other apps */
+  .section-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(15,18,14,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
   .section-btn{
     flex:1;background:none;border:none;color:var(--text-dim);font-family:inherit;cursor:pointer;
-    display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;
-    border-bottom:3px solid transparent;
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;min-width:0;
   }
-  .section-btn .section-icon{font-size:19px;line-height:1;}
-  .section-btn .section-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;}
-  .section-btn.active{color:var(--amber);border-bottom-color:var(--amber);}
-  .tabbar{display:flex;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:45px;z-index:20;}
+  .section-btn .section-icon{width:24px;height:24px;line-height:0;}
+  .section-btn .section-icon svg{width:24px;height:24px;}
+  .section-btn .section-label{font-size:11px;font-weight:700;white-space:nowrap;}
+  .section-btn.active{color:var(--amber);}
+  /* Each part's pages: pills along the top, which stay put as you scroll */
+  .tabbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:20;background:rgba(15,18,14,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px 16px;top:env(safe-area-inset-top);border-bottom:1px solid var(--border);}
+  .tabbar::-webkit-scrollbar{display:none;}
   .tabbar button{
-    flex:1; min-width:0; background:none;border:none;color:var(--text-dim);
-    font-family:inherit;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;
-    padding:11px 4px;cursor:pointer;border-bottom:3px solid transparent;line-height:1.3;
+    flex:none;background:var(--surface);border:1px solid var(--border);color:var(--text-dim);border-radius:999px;
+    font-family:inherit;font-size:14px;font-weight:700;padding:8px 14px;cursor:pointer;line-height:1.2;white-space:nowrap;
   }
-  .tabbar button.active{color:var(--amber);border-bottom-color:var(--amber);}
+  .tabbar button.active{color:var(--ink);background:var(--amber);border-color:var(--amber);}
+  @media (min-width:700px){ .tabbar{justify-content:center;} }
   .tab-panel{display:none;}
   .tab-panel.active{display:block;}
   .preset-chip-row{display:flex;flex-wrap:wrap;gap:8px;}
 
   /* Egg count */
-  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
-  .stat-card{background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:12px;}
-  .reminder-banner{background:var(--amber-dim);border:1px solid var(--amber);color:var(--amber);border-radius:8px;padding:12px 14px;font-weight:600;font-size:14px;margin-bottom:16px;}
-  .stat-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim);margin-bottom:6px;}
-  .stat-main{font-family:'Oswald',sans-serif;font-size:28px;font-weight:600;color:var(--amber);line-height:1;}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;}
+  .stat-card{background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;}
+  .reminder-banner{background:var(--amber-dim);border:1px solid rgba(164,159,104,.5);color:var(--text);border-radius:14px;padding:14px 16px;font-weight:700;font-size:15px;margin-bottom:14px;}
+  .stat-label{font-size:12px;font-weight:700;color:var(--text-dim);margin-bottom:6px;}
+  .stat-main{font-size:28px;font-weight:800;letter-spacing:-.02em;color:var(--amber);line-height:1;}
   .stat-main.money-main{position:relative;display:inline-block;padding-bottom:15px;padding-right:2px;white-space:nowrap;}
   .stat-main.money-main .pence{position:absolute;right:0;bottom:0;font-size:.5em;line-height:1;}
   .stat-sub{font-size:11px;color:var(--text-dim);margin:2px 0 8px;}
@@ -123,63 +136,65 @@
   .stat-headline-row > div:first-child{padding-right:14px;}
   .stat-headline-row > div:not(:first-child){border-left:1px solid var(--border);padding-left:14px;}
   .stat-headline-row .stat-sub{white-space:normal;}
-  .stat-row{display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);padding:2px 0;}
+  .stat-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-dim);padding:2px 0;gap:8px;}
   .stat-row strong{color:var(--text);}
-  .log-item{display:flex;align-items:center;justify-content:space-between;background:var(--surface-alt);border:1px solid var(--border);border-radius:7px;padding:10px 12px;margin-bottom:8px;gap:8px;}
+  .log-item{display:flex;align-items:center;justify-content:space-between;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:11px 12px;margin-bottom:8px;gap:8px;}
   .log-item .text-dim{color:var(--text-dim);}
-  .icon-btn{background:var(--surface-alt);border:1px solid var(--border);color:var(--text-dim);width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:13px;flex-shrink:0;}
+  .icon-btn{background:var(--surface-alt);border:1px solid var(--border);color:var(--text-dim);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:13px;flex-shrink:0;}
   .icon-btn.danger{color:var(--danger);}
   .icon-row{display:flex;gap:6px;flex-shrink:0;}
 
   /* Chickens */
-  .chicken-card{background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;cursor:pointer;}
+  .chicken-card{background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;}
+  .chicken-card:active{border-color:rgba(164,159,104,.6);}
   .chicken-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px;}
   .chicken-card-head-main{display:flex;align-items:flex-start;gap:8px;}
   .bird-select-checkbox{width:auto;flex-shrink:0;margin-top:3px;}
-  .chicken-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:16px;}
-  .chicken-meta{font-size:12px;color:var(--text-dim);margin-top:2px;}
+  .chicken-name{font-weight:800;font-size:16px;letter-spacing:-.01em;}
+  .chicken-meta{font-size:13px;color:var(--text-dim);margin-top:2px;}
   .chicken-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:13px;}
   .chicken-grid > div{overflow:hidden;}
   .chicken-notes{font-size:12px;color:var(--text-dim);font-style:italic;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
-  .chicken-label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim);}
+  .chicken-label{display:block;font-size:11.5px;font-weight:600;color:var(--text-dim);}
   .gender-tag{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle;}
   .gender-tag.hen{background:var(--amber-dim);color:var(--amber);}
-  .gender-tag.rooster{background:#3A3F4D;color:var(--teal);}
+  .gender-tag.rooster{background:rgba(67,198,172,.14);color:var(--teal);}
   .deceased-tag{display:inline-block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle;background:transparent;color:var(--danger);border:1px solid var(--danger);}
   .chicken-card.deceased{opacity:.8;border-style:dashed;}
-  .headcount-row{display:flex;align-items:center;gap:10px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;cursor:pointer;}
+  .headcount-row{display:flex;align-items:center;gap:10px;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer;}
   .headcount-row.counted{border-color:var(--teal);background:var(--amber-dim);}
   .headcount-row input[type=checkbox]{width:auto;flex-shrink:0;}
   .headcount-row-name{font-weight:600;flex:1;}
   .headcount-row-tag{font-size:12px;color:var(--text-dim);}
   .checkbox-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
-  .checkbox-row input[type=checkbox]{width:auto;}
-  .checkbox-row label{margin:0;color:var(--text);font-size:13px;}
+  .checkbox-row input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--amber);flex-shrink:0;}
+  .checkbox-row label{margin:0;color:var(--text);font-size:14.5px;font-weight:500;}
+  input[type=checkbox], input[type=radio]{accent-color:var(--amber);}
 
   /* Health checks */
-  .hc-item{background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;transition:border-color .15s;}
+  .hc-item{background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;transition:border-color .15s;}
   .hc-item.flag-issue{border-color:var(--danger);}
   .hc-item.flag-good{border-color:var(--teal);}
   .hc-item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;}
   .hc-item-name{font-weight:600;font-size:14px;}
   .info-btn{width:22px;height:22px;border-radius:50%;background:var(--border);color:var(--text);border:none;
     font-size:12px;font-style:italic;font-family:Georgia,serif;cursor:pointer;line-height:1;flex-shrink:0;}
-  .info-btn.open{background:var(--amber);color:#203143;}
+  .info-btn.open{background:var(--amber);color:var(--ink);}
   .hc-item-normal{font-size:12px;color:var(--text-dim);margin:6px 0;line-height:1.5;}
   .hc-info{display:none;font-size:12px;color:var(--amber);background:var(--amber-dim);border-radius:6px;padding:8px 10px;margin-bottom:8px;line-height:1.5;}
   .hc-toggle{display:flex;gap:8px;margin-top:6px;}
-  .hc-opt{flex:1;padding:8px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-weight:600;font-size:12px;cursor:pointer;font-family:inherit;}
-  .hc-opt.good.selected{background:var(--teal);border-color:var(--teal);color:#203143;}
-  .hc-opt.issue.selected{background:var(--danger);border-color:var(--danger);color:#203143;}
+  .hc-opt{flex:1;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text-dim);font-weight:600;font-size:12px;cursor:pointer;font-family:inherit;}
+  .hc-opt.good.selected{background:var(--teal);border-color:var(--teal);color:var(--ink);}
+  .hc-opt.issue.selected{background:var(--danger);border-color:var(--danger);color:var(--ink);}
   .hc-score-toggle{gap:6px;}
   .hc-opt.score{padding:8px 4px;}
-  .hc-opt.score.selected{background:var(--amber);border-color:var(--amber);color:#203143;}
+  .hc-opt.score.selected{background:var(--amber);border-color:var(--amber);color:var(--ink);}
   .hc-note{margin-top:8px;display:none;}
 
   .hc-session-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;}
   .hc-session-progress{font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;}
   .hc-session-bird-info{text-align:right;}
-  .hc-session-bird-name{font-family:'Oswald',sans-serif;font-weight:600;font-size:16px;color:var(--amber);}
+  .hc-session-bird-name{font-weight:800;font-size:16px;color:var(--amber);}
   .hc-session-bird-meta{display:block;font-size:11px;color:var(--text-dim);}
   .hc-bird-match{display:block;width:100%;text-align:left;background:var(--surface-alt);border:1px solid var(--border);border-radius:7px;padding:10px 12px;margin-bottom:8px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;font-family:inherit;}
   .hc-bird-match:active{transform:translateY(1px);}
@@ -189,14 +204,14 @@
   .hc-bird-block{border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:10px;}
   .hc-bird-block-name{font-weight:600;font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
 
-  details.hc-record{background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;overflow:hidden;}
+  details.hc-record{background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;}
   summary.hc-record-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px;font-size:13px;font-weight:600;gap:8px;}
   summary.hc-record-summary::-webkit-details-marker{display:none;}
   summary.hc-record-summary .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .issue-badge, .ok-badge, .match-badge, .credit-badge{flex-shrink:0;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;}
-  .match-badge{background:var(--green);color:#203143;}
-  .issue-badge{background:var(--danger);color:#203143;}
-  .ok-badge{background:var(--teal);color:#203143;}
+  .match-badge{background:var(--green);color:var(--ink);}
+  .issue-badge{background:var(--danger);color:var(--ink);}
+  .ok-badge{background:var(--teal);color:var(--ink);}
   .credit-badge{display:inline-block;margin-top:4px;background:rgba(67,198,172,.14);color:var(--teal);border:1px solid var(--teal);}
   .hc-record-body{padding:0 12px 12px;border-top:1px solid var(--border);}
   .hc-record-row{display:flex;justify-content:space-between;font-size:12px;padding:6px 0;gap:8px;}
@@ -207,11 +222,11 @@
 
   /* Sharing / Account */
   .share-note{font-size:13px;color:var(--text-dim);line-height:1.6;margin-top:0;}
-  .alert-banner{background:rgba(226,87,76,.14);border:1px solid var(--danger);color:var(--danger);border-radius:8px;padding:10px 12px;font-weight:700;font-size:13px;line-height:1.5;}
+  .alert-banner{background:rgba(226,87,76,.14);border:1px solid var(--danger);color:var(--danger);border-radius:12px;padding:10px 12px;font-weight:700;font-size:13px;line-height:1.5;}
   .alert-banner.good{background:rgba(67,198,172,.14);border-color:var(--teal);color:var(--teal);}
   .customer-flag > * + *{margin-top:8px;}
   .edit-sale-line + .edit-sale-line{border-top:1px solid var(--border);padding-top:10px;}
-  .credit-banner{background:rgba(67,198,172,.14);border:1px solid var(--teal);color:var(--teal);border-radius:8px;padding:10px 12px;font-weight:700;font-size:13px;line-height:1.5;margin-top:8px;}
+  .credit-banner{background:rgba(67,198,172,.14);border:1px solid var(--teal);color:var(--teal);border-radius:12px;padding:10px 12px;font-weight:700;font-size:13px;line-height:1.5;margin-top:8px;}
   code{background:var(--surface-alt);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:12px;}
 
   /* Import preview */
@@ -223,11 +238,73 @@
   .import-preview-edit{padding:2px 10px 10px;border-top:1px solid var(--border);}
   .import-preview-edit .row{margin:8px 0 0;}
   .import-preview-edit label{font-size:10px;}
+
+  /* ---------- Home dashboard ---------- */
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+  .link-btn{background:none;border:none;color:var(--amber);font-weight:700;font-size:14px;cursor:pointer;padding:4px 0;font-family:inherit;}
+  .dash-reminder{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .dash-go{color:var(--amber);font-weight:800;white-space:nowrap;margin-left:auto;}
+  .dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px;}
+  .dash-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px;color:var(--text);cursor:pointer;font-family:inherit;}
+  .dash-tile:disabled{cursor:default;}
+  .dash-tile-label{font-size:13px;font-weight:700;color:var(--text-dim);}
+  .dash-tile-value{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--amber);}
+  .dash-tile-sub{font-size:12.5px;color:var(--text-dim);}
+  .dash-alerts .sec-title{margin-bottom:10px;}
+  .dash-alert{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;color:var(--text);font-size:14.5px;cursor:pointer;font-family:inherit;}
+  .dash-alert:last-child{margin-bottom:0;}
+  .dash-alert-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--amber);}
+  .dash-alert.out .dash-alert-dot{background:var(--danger);}
+  .dash-alert.withdrawal .dash-alert-dot{background:var(--teal);}
+  .dash-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-bottom:14px;}
+  .dash-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;padding:12px 6px;background:var(--surface);border:1px solid var(--border);border-radius:16px;color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;text-align:center;line-height:1.2;}
+  .dash-action-icon{width:38px;height:38px;border-radius:12px;background:var(--amber-dim);color:var(--amber);display:flex;align-items:center;justify-content:center;}
+  .dash-action-icon svg{width:22px;height:22px;}
+  .dash-action:active, .dash-tile:active, .dash-alert:active{border-color:rgba(164,159,104,.6);}
+  .dash-feed-row{display:flex;flex-direction:column;gap:7px;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--border);padding:12px 0;color:var(--text);cursor:pointer;font-family:inherit;}
+  .dash-feed-row:first-child{border-top:none;padding-top:0;}
+  .dash-feed-row:last-child{padding-bottom:0;}
+  .dash-feed-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;}
+  .dash-feed-sub{font-size:12.5px;color:var(--text-dim);}
+  /* ---------- Feed ---------- */
+  .feed-card{position:relative;}
+  .feed-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .feed-name{font-size:18px;font-weight:800;letter-spacing:-.01em;}
+  .feed-pill{flex:none;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;background:rgba(108,194,74,.15);color:var(--green);}
+  .feed-pill.low{background:var(--amber-dim);color:var(--amber);}
+  .feed-pill.out{background:rgba(226,87,76,.15);color:var(--danger);}
+  .feed-pill.learning{background:var(--surface-alt);color:var(--text-dim);}
+  .feed-big{font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:12px;line-height:1.1;}
+  .feed-ok .feed-big{color:var(--green);} .feed-low .feed-big{color:var(--amber);} .feed-out .feed-big{color:var(--danger);}
+  .feed-sub{color:var(--text-dim);font-size:14px;margin-top:2px;}
+  .feed-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+  .feed-facts > div{background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .feed-facts span{font-size:12px;font-weight:700;color:var(--text-dim);}
+  .feed-facts strong{font-size:15px;}
+  .feed-facts small{font-size:12px;color:var(--text-dim);}
+  .feed-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+  .feed-panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+  .feed-more{margin-top:12px;}
+  .feed-more > summary{cursor:pointer;color:var(--text-dim);font-weight:700;font-size:14px;list-style:none;}
+  .feed-more > summary::-webkit-details-marker{display:none;}
+  .feed-more > summary::after{content:' \25BE';}
+  .feed-more[open] > summary::after{content:' \25B4';}
+  .feed-bar{display:block;height:7px;border-radius:99px;background:var(--surface-alt);overflow:hidden;}
+  .feed-bar > span{display:block;height:100%;border-radius:99px;background:var(--green);}
+  .feed-bar > span.low{background:var(--amber);} .feed-bar > span.out{background:var(--danger);} .feed-bar > span.learning{background:var(--border);}
+  .seg-row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px;}
+  .chip{background:var(--surface-alt);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;}
+  .chip:active{background:var(--amber);color:var(--ink);}
+  .plan-row{display:flex;flex-direction:column;gap:4px;background:var(--surface-alt);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:8px;font-size:14px;}
+  .plan-row.buy{border-color:rgba(164,159,104,.55);}
+  .plan-buy{font-size:18px;font-weight:800;color:var(--amber);}
+  .plan-ok{font-size:16px;font-weight:800;color:var(--green);}
+  .text-dim{color:var(--text-dim);}
 </style>
 </head>
 <body>
 
-<button id="pwa-install-btn" class="btn" style="display:none;position:fixed;bottom:16px;right:16px;z-index:60;box-shadow:0 4px 16px rgba(0,0,0,.4);">Install app</button>
+<button id="pwa-install-btn" class="btn" style="display:none;position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));right:16px;z-index:60;box-shadow:0 4px 16px rgba(0,0,0,.4);">Install app</button>
 
 <!-- AUTH SCREEN -->
 <div id="auth-screen">
@@ -275,11 +352,11 @@
   </div>
 
   <div class="section-nav" id="section-nav">
-    <button class="section-btn active" data-section="overall" onclick="switchSection('overall')"><span class="section-icon">&#127968;</span><span class="section-label">Home</span></button>
-    <button class="section-btn" data-section="poultry" onclick="switchSection('poultry')"><span class="section-icon">&#128020;</span><span class="section-label">Poultry</span></button>
-    <button class="section-btn" data-section="livestock" onclick="switchSection('livestock')"><span class="section-icon">&#128017;</span><span class="section-label">Livestock</span></button>
-    <button class="section-btn" data-section="purchases" onclick="switchSection('purchases')"><span class="section-icon">&#129534;</span><span class="section-label">Purchases</span></button>
-    <button class="section-btn" data-section="account" onclick="switchSection('account')"><span class="section-icon">&#9881;&#65039;</span><span class="section-label">Settings</span></button>
+    <button class="section-btn active" data-section="overall" onclick="switchSection('overall')"><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></span><span class="section-label">Home</span></button>
+    <button class="section-btn" data-section="poultry" onclick="switchSection('poultry')"><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c3.6 0 7 5.6 7 10.1a7 7 0 0 1-14 0c0-4.5 3.4-10.1 7-10.1z"/></svg></span><span class="section-label">Poultry</span></button>
+    <button class="section-btn" data-section="livestock" onclick="switchSection('livestock')"><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 15.5a3.2 3.2 0 0 1-.6-6.3 3.4 3.4 0 0 1 5.6-2.5 3.4 3.4 0 0 1 5.8 1.3 3 3 0 0 1-.3 7.5z"/><path d="M8.5 15.5V20M15 15.5V20"/><path d="M17.3 8.2c1.6-.6 3.2.4 3.2 2s-1.4 2.3-2.6 2"/></svg></span><span class="section-label">Livestock</span></button>
+    <button class="section-btn" data-section="purchases" onclick="switchSection('purchases')"><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><span class="section-label">Purchases</span></button>
+    <button class="section-btn" data-section="account" onclick="switchSection('account')"><span class="section-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="section-label">Settings</span></button>
   </div>
 
   <div class="tabbar" id="subtabbar-wrap" style="display:none;">
@@ -290,24 +367,31 @@
 
     <!-- OVERALL TAB -->
     <div id="tab-overall" class="tab-panel active">
-      <p class="eyebrow">Home</p>
-      <h1>Your Smallholding</h1>
-      <p class="sub">Every coop and group across your flock &mdash; tap one to open it.</p>
+      <p class="eyebrow" id="dash-date">Home</p>
+      <h1>Your smallholding</h1>
 
-      <div class="reminder-banner" id="overall-egg-reminder" style="display:none;cursor:pointer;" onclick="goToEggCount()">Egg count needs doing today! &#x1F95A;</div>
+      <div class="reminder-banner dash-reminder" id="overall-egg-reminder" style="display:none;cursor:pointer;" onclick="goToEggCount()"><span>Egg count needs doing today</span><span class="dash-go">Log eggs &rsaquo;</span></div>
+
+      <div class="dash-stats" id="dash-stats"></div>
+      <div id="dash-alerts"></div>
+      <div class="dash-actions" id="dash-actions"></div>
+      <section id="dash-feed-section" style="display:none;">
+        <div class="sec-head"><p class="sec-title" style="margin:0;">Feed</p><button class="link-btn" onclick="goToDashFeed()">Open &rsaquo;</button></div>
+        <div id="dash-feed"></div>
+      </section>
 
       <section id="home-quick-links-section" style="display:none;">
-        <p class="sec-title">Quick Links</p>
+        <p class="sec-title">Quick links</p>
         <div id="home-quick-links-list"></div>
       </section>
 
-      <section>
-        <p class="sec-title">Poultry Coops</p>
+      <section id="overall-poultry-section">
+        <p class="sec-title">Poultry coops</p>
         <div id="overall-poultry-list"></div>
       </section>
 
-      <section>
-        <p class="sec-title">Livestock Flocks</p>
+      <section id="overall-livestock-section">
+        <p class="sec-title">Livestock flocks</p>
         <div id="overall-livestock-list"></div>
       </section>
     </div>
@@ -315,13 +399,13 @@
     <!-- EGG COUNT TAB -->
     <div id="tab-eggs" class="tab-panel">
       <p class="eyebrow">Egg Count</p>
-      <h1>Daily Eggs</h1>
+      <h1>Daily eggs</h1>
       <p class="sub">Log today's total and any cracked or deformed eggs. Totals and averages update automatically.</p>
 
       <div class="reminder-banner" id="egg-today-reminder" style="display:none;">Egg count needs doing today! &#x1F95A;</div>
 
       <section id="egg-form-section">
-        <p class="sec-title" id="egg-form-title">Log Eggs</p>
+        <p class="sec-title" id="egg-form-title">Log eggs</p>
         <p class="share-note" style="margin-bottom:10px;">Enter each coop's count separately. You can log more than one entry for the same day — e.g. a morning and evening collection.</p>
         <div class="row">
           <div><label>Date</label><input type="date" id="egg-date"></div>
@@ -344,17 +428,17 @@
       </section>
 
       <section>
-        <p class="sec-title">Totals &amp; Averages</p>
+        <p class="sec-title">Totals &amp; averages</p>
         <div class="stat-grid" id="egg-stats"></div>
         <details>
-          <summary class="sec-title" style="margin-top:10px;">Show More</summary>
+          <summary class="sec-title" style="margin-top:10px;">Show more</summary>
           <div class="stat-grid" id="egg-more-stats"></div>
         </details>
       </section>
 
       <section>
         <details>
-          <summary class="sec-title">Browse Previous Periods</summary>
+          <summary class="sec-title">Browse previous periods</summary>
           <div class="row">
             <div>
               <label>View</label>
@@ -379,14 +463,14 @@
 
       <section>
         <details>
-          <summary class="sec-title">Recent Entries</summary>
+          <summary class="sec-title">Recent entries</summary>
           <div id="egg-log"></div>
         </details>
       </section>
 
       <section>
         <details>
-          <summary class="sec-title">Stock Check<span id="egg-stock-check-coop-name"></span></summary>
+          <summary class="sec-title">Stock check<span id="egg-stock-check-coop-name"></span></summary>
           <p class="share-note" style="margin-bottom:10px;">Count how many eggs you actually have on hand and compare it to what your daily counts and sales say you should have. Each coop is tracked separately.</p>
           <p class="share-note" id="egg-stock-check-prompt" style="display:none;">Pick a coop from the filter above to do a stock check for it.</p>
           <div id="egg-stock-check-body">
@@ -410,11 +494,11 @@
     <!-- CHICKENS TAB (MY FLOCK LANDING) -->
     <div id="tab-chickens" class="tab-panel">
       <p class="eyebrow" id="myflock-eyebrow">The Flock</p>
-      <h1 id="myflock-h1">My Flock</h1>
+      <h1 id="myflock-h1">My flock</h1>
       <p class="sub" id="myflock-sub">Keep a record of every bird — breed, tag, age and how many eggs you can expect from them.</p>
 
       <section id="myflock-summary-section">
-        <p class="sec-title">Flock Summary</p>
+        <p class="sec-title">Flock summary</p>
         <div class="stat-card">
           <div class="stat-label">Expected eggs from hens</div>
           <div class="stat-main"><span id="expected-total">0</span> <span style="font-size:14px;color:var(--text-dim);font-family:'Inter',sans-serif;font-weight:400;">/ year</span></div>
@@ -423,16 +507,16 @@
       </section>
 
       <section>
-        <button class="btn full" onclick="openAnimalSearch()">Search All Animals</button>
+        <button class="btn full" onclick="openAnimalSearch()">Search all animals</button>
       </section>
 
       <div class="quick-add-row">
         <details id="add-animal-box">
-          <summary class="sec-title">+ Add An Animal</summary>
+          <summary class="sec-title">Add an animal</summary>
           <button class="btn full" style="margin-top:10px;" onclick="openChickenDetail(null)">Continue</button>
         </details>
         <details id="coop-add-form-section">
-          <summary class="sec-title" id="add-coop-summary">+ Add A Coop</summary>
+          <summary class="sec-title" id="add-coop-summary">Add a coop</summary>
           <div class="row" style="margin-top:10px;">
             <div><input type="text" id="new-coop-name" placeholder="e.g. Main Coop"></div>
           </div>
@@ -448,7 +532,7 @@
 
       <section id="age-list-section" style="display:none;">
         <details>
-          <summary class="sec-title">All Livestock By Age</summary>
+          <summary class="sec-title">All livestock by age</summary>
           <p class="share-note" style="margin:10px 0;">Oldest first (ties broken alphabetically), down to youngest.</p>
           <div id="age-list"></div>
         </details>
@@ -459,11 +543,11 @@
     <div id="tab-animal-search" class="tab-panel">
       <button type="button" class="btn secondary" style="margin-bottom:14px;" onclick="switchTab('chickens')">&larr; <span id="animal-search-back-label">Back to My Flock</span></button>
       <p class="eyebrow">All Animals</p>
-      <h1>Search &amp; Filter</h1>
+      <h1>Search &amp; filter</h1>
       <p class="sub">Every bird across every coop, filterable and sortable.</p>
 
       <section id="chicken-filter-section">
-        <p class="sec-title">Filter &amp; Sort</p>
+        <p class="sec-title">Filter &amp; sort</p>
         <div class="row">
           <div>
             <label>Sort by</label>
@@ -542,21 +626,21 @@
 
       <section>
         <div class="row">
-          <div><button class="btn full" id="add-chicken-to-coop-btn" onclick="addChickenToThisCoop()">+ Add an Animal</button></div>
-          <div><button class="btn secondary full" id="coop-mass-move-btn" onclick="toggleCoopSelectionMode()">Mass Move</button></div>
+          <div><button class="btn full" id="add-chicken-to-coop-btn" onclick="addChickenToThisCoop()">+ Add an animal</button></div>
+          <div><button class="btn secondary full" id="coop-mass-move-btn" onclick="toggleCoopSelectionMode()">Mass move</button></div>
         </div>
         <div class="row">
-          <div><button type="button" class="btn secondary full" id="coop-headcount-btn" onclick="startHeadCount()">Head Count</button></div>
-          <div><button type="button" class="btn secondary full" id="coop-headcount-history-btn" onclick="openHeadCountHistory()">Count History</button></div>
+          <div><button type="button" class="btn secondary full" id="coop-headcount-btn" onclick="startHeadCount()">Head count</button></div>
+          <div><button type="button" class="btn secondary full" id="coop-headcount-history-btn" onclick="openHeadCountHistory()">Count history</button></div>
         </div>
         <div class="row">
-          <div><button type="button" class="btn secondary full" id="coop-treatment-btn" onclick="startTreatmentSession()">Log Treatment</button></div>
-          <div><button type="button" class="btn secondary full" id="coop-treatment-history-btn" onclick="openTreatmentHistory()">Treatment History</button></div>
+          <div><button type="button" class="btn secondary full" id="coop-treatment-btn" onclick="startTreatmentSession()">Log treatment</button></div>
+          <div><button type="button" class="btn secondary full" id="coop-treatment-history-btn" onclick="openTreatmentHistory()">Treatment history</button></div>
         </div>
       </section>
 
       <details id="coop-filter-section">
-        <summary class="sec-title">Filter &amp; Sort</summary>
+        <summary class="sec-title">Filter &amp; sort</summary>
         <div class="row">
           <div>
             <label>Sort by</label>
@@ -593,7 +677,7 @@
       </details>
 
       <section>
-        <p class="sec-title" id="coop-detail-list-title">Birds In This Coop</p>
+        <p class="sec-title" id="coop-detail-list-title">Birds in this coop</p>
         <div id="coop-bulk-move-bar" style="display:none;margin-bottom:12px;">
           <div class="row">
             <div><button type="button" class="btn secondary full" id="coop-select-all-btn" onclick="toggleSelectAllInCoop()">Select all</button></div>
@@ -695,7 +779,7 @@
 
       <section>
         <div class="row" style="margin-bottom:8px;">
-          <p class="sec-title" style="margin:0;">Animals Treated</p>
+          <p class="sec-title" style="margin:0;">Animals treated</p>
           <button type="button" class="btn secondary" id="treatment-select-all-btn" onclick="toggleAllTreatmentSessionIds()">Deselect all</button>
         </div>
         <div id="treatment-session-list"></div>
@@ -724,7 +808,7 @@
       <h1 id="chicken-detail-name">Animal</h1>
 
       <section id="chicken-form-section">
-        <p class="sec-title" id="chicken-form-title">Add an Animal</p>
+        <p class="sec-title" id="chicken-form-title">Add an animal</p>
         <div class="row" id="ch-flock-name-wrap" style="display:none;">
           <div>
             <label>Flock name</label>
@@ -819,7 +903,7 @@
           <div><label>Egg colour</label><input type="text" id="ch-egg-colour" placeholder="e.g. Blue"></div>
         </div>
         <details id="ch-pedigree-section" style="display:none;">
-          <summary class="sec-title">Pedigree and/or Lineage</summary>
+          <summary class="sec-title">Pedigree and/or lineage</summary>
           <div class="checkbox-row">
             <input type="checkbox" id="ch-registered-pedigree">
             <label for="ch-registered-pedigree">Registered pedigree of this breed</label>
@@ -878,7 +962,7 @@
       </section>
 
       <section id="chicken-detail-history-section" style="display:none;">
-        <p class="sec-title">Health Check History</p>
+        <p class="sec-title">Health check history</p>
         <div id="chicken-detail-history"></div>
       </section>
 
@@ -897,11 +981,11 @@
     <!-- HEALTH CHECKS TAB -->
     <div id="tab-health" class="tab-panel">
       <p class="eyebrow">Wellbeing</p>
-      <h1>Health Checks</h1>
+      <h1>Health checks</h1>
       <p class="sub">Work through each area, tap the <strong>i</strong> for what to watch out for, and flag anything that needs attention.</p>
 
       <section id="hc-setup-section">
-        <p class="sec-title">New Health Check</p>
+        <p class="sec-title">New health check</p>
         <p class="share-note" id="hc-setup-info" style="margin-bottom:10px;"></p>
         <div class="row">
           <div><label>Date</label><input type="date" id="hc-date"></div>
@@ -919,7 +1003,7 @@
       </section>
 
       <section id="hc-picker-section" style="display:none;">
-        <p class="sec-title">Pick A Bird <span id="hc-progress-label"></span></p>
+        <p class="sec-title">Pick a bird <span id="hc-progress-label"></span></p>
         <input type="text" id="hc-bird-search" placeholder="Type a name or tag number…" oninput="renderHcBirdMatches()">
         <div id="hc-bird-matches" style="margin-top:10px;"></div>
         <button type="button" class="btn secondary full" id="hc-expand-all-coops-btn" style="display:none;margin-top:10px;" onclick="expandHcSessionToAllCoops()">Check all coops?</button>
@@ -944,7 +1028,7 @@
       </section>
 
       <section>
-        <p class="sec-title">Past Checks</p>
+        <p class="sec-title">Past checks</p>
         <div id="hc-history"></div>
       </section>
     </div>
@@ -956,7 +1040,7 @@
       <p class="sub" id="breeds-sub">Add and edit breed presets per animal type — typical eggs per year and egg colour.</p>
 
       <section id="breed-form-section">
-        <p class="sec-title" id="breed-form-title">Add A Breed</p>
+        <p class="sec-title" id="breed-form-title">Add a breed</p>
         <div class="row">
           <div><label>Name</label><input type="text" id="breed-name" placeholder="e.g. Cream Legbar"></div>
         </div>
@@ -985,19 +1069,67 @@
       </section>
 
       <section>
-        <p class="sec-title">Your Breeds</p>
+        <p class="sec-title">Your breeds</p>
         <div id="breeds-list"></div>
       </section>
     </div>
 
     <!-- SALES TAB -->
+    <!-- FEED TAB -->
+    <div id="tab-feed" class="tab-panel">
+      <p class="eyebrow">Feed</p>
+      <h1>Feed store</h1>
+      <p class="sub">Tap <strong>Opened a bag</strong> whenever you start a new one. Keeper learns how fast you get through it, so it can tell you when you'll run out and how much to buy before the shops close.</p>
+      <div id="feed-unavailable" class="alert-banner" style="display:none;margin-bottom:14px;">Feed tracking isn't set up in the database yet. Run the latest db-setup.sql in Supabase, then refresh.</div>
+      <div id="feed-list"></div>
+
+      <section id="feed-plan-section" style="display:none;">
+        <p class="sec-title">Plan ahead</p>
+        <p class="share-note">Shops shut over Christmas, or going away? Pick the dates and Keeper works out what to buy beforehand.</p>
+        <div class="seg-row" id="feed-plan-presets"></div>
+        <div class="row">
+          <div><label for="feed-plan-from">Shops close</label><input type="date" id="feed-plan-from" onchange="renderFeedPlan()"></div>
+          <div><label for="feed-plan-to">Open again</label><input type="date" id="feed-plan-to" onchange="renderFeedPlan()"></div>
+        </div>
+        <div class="row"><div><label for="feed-plan-spare">Spare days, to be safe</label><input type="number" id="feed-plan-spare" min="0" max="60" value="3" inputmode="numeric" oninput="renderFeedPlan()"></div></div>
+        <div id="feed-plan-result"></div>
+      </section>
+
+      <section id="feed-form-section">
+        <details id="feed-form-details">
+          <summary class="sec-title" id="feed-form-title">Add a feed</summary>
+          <div class="row"><div><label for="feed-name">Name</label><input type="text" id="feed-name" placeholder="e.g. Layers pellets, Sheep nuts, Hay" autocomplete="off"></div></div>
+          <div class="row">
+            <div><label for="feed-unit">Comes in</label>
+              <select id="feed-unit"><option value="bag">Bags</option><option value="sack">Sacks</option><option value="bale">Bales</option><option value="tub">Tubs</option><option value="box">Boxes</option></select></div>
+            <div><label for="feed-kg">Weight of each (kg, optional)</label><input type="number" id="feed-kg" min="0" step="0.1" inputmode="decimal" placeholder="e.g. 20"></div>
+          </div>
+          <div class="row" id="feed-stock-row">
+            <div><label for="feed-stock">Full ones in store now</label><input type="number" id="feed-stock" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+            <div><label for="feed-opened-today">One open and in use?</label>
+              <select id="feed-opened-today"><option value="yes">Yes, started today</option><option value="no">No</option></select></div>
+          </div>
+          <div class="row">
+            <div><label for="feed-days">About how many days one lasts (optional)</label><input type="number" id="feed-days" min="0" step="0.5" inputmode="decimal" placeholder="Keeper works it out"></div>
+            <div><label for="feed-warn">Warn me with this many days left</label><input type="number" id="feed-warn" min="1" max="60" value="7" inputmode="numeric"></div>
+          </div>
+          <button class="btn full" id="feed-save-btn" onclick="saveFeed()">Add feed</button>
+          <div class="row" id="feed-edit-actions" style="display:none;margin-top:8px;">
+            <div><button class="btn secondary full" onclick="resetFeedForm()">Cancel</button></div>
+            <div><button class="btn danger full" onclick="deleteFeed()">Delete feed</button></div>
+          </div>
+          <div class="status" id="feed-status"></div>
+        </details>
+      </section>
+    </div>
+
     <div id="tab-sales" class="tab-panel">
       <p class="eyebrow">Sales</p>
-      <h1>Egg Sales</h1>
+      <h1>Egg sales</h1>
       <p class="sub">Log sales to customers and keep track of who owes what.</p>
 
       <section id="sale-log-section">
-        <p class="sec-title">Log A Sale</p>
+        <p class="sec-title">Log a sale</p>
         <div class="row">
           <div><label>Date</label><input type="date" id="sale-date"></div>
         </div>
@@ -1033,13 +1165,13 @@
       </section>
 
       <section>
-        <p class="sec-title">Sales Totals</p>
+        <p class="sec-title">Sales totals</p>
         <div class="stat-grid" id="sales-stats"></div>
       </section>
 
       <section>
         <details>
-          <summary class="sec-title">Browse Previous Periods</summary>
+          <summary class="sec-title">Browse previous periods</summary>
           <div class="row">
             <div>
               <label>View</label>
@@ -1064,7 +1196,7 @@
 
       <section>
         <details id="sales-history-section">
-          <summary class="sec-title">Sales History (<span id="sales-history-count">0</span>)</summary>
+          <summary class="sec-title">Sales history (<span id="sales-history-count">0</span>)</summary>
           <div class="row">
             <div><label>Search</label><input type="text" id="sales-history-search" oninput="renderSalesHistoryList()" placeholder="Search by customer…"></div>
           </div>
@@ -1080,7 +1212,7 @@
       <p class="sub">Everyone you sell to. Tap a customer to see what they owe, their sales and their prices.</p>
 
       <section>
-        <button class="btn secondary full" id="add-customer-btn" style="margin-bottom:12px;" onclick="openCustomerDetail(null, 'customers')">+ Add Customer</button>
+        <button class="btn secondary full" id="add-customer-btn" style="margin-bottom:12px;" onclick="openCustomerDetail(null, 'customers')">+ Add customer</button>
         <div class="row">
           <div><label>Search</label><input type="text" id="customers-search" oninput="renderCustomersList()" placeholder="Search by name or address…"></div>
         </div>
@@ -1096,7 +1228,7 @@
       <h1 id="customer-detail-name">Customer</h1>
 
       <section id="customer-form-section">
-        <p class="sec-title" id="customer-form-title">Add Customer</p>
+        <p class="sec-title" id="customer-form-title">Add customer</p>
         <div class="row">
           <div><label>Name</label><input type="text" id="cust-name" placeholder="e.g. Jane Smith"></div>
         </div>
@@ -1106,7 +1238,7 @@
         <div class="row">
           <div><label>Notes</label><textarea id="cust-notes" placeholder="e.g. Prefers blue eggs"></textarea></div>
         </div>
-        <p class="sec-title" style="margin-top:4px;">Custom Pricing</p>
+        <p class="sec-title" style="margin-top:4px;">Custom pricing</p>
         <p class="share-note" style="margin-bottom:10px;" id="cust-price-note">Leave a price blank to charge this customer the standard price for that unit.</p>
         <div id="cust-flat-prices">
           <div class="row" id="cust-price-egg-row">
@@ -1132,7 +1264,7 @@
       </section>
 
       <section id="customer-credits-section" style="display:none;">
-        <p class="sec-title">Owed Eggs / Boxes</p>
+        <p class="sec-title">Owed eggs / boxes</p>
         <div class="stat-card" style="margin-bottom:12px;">
           <div class="stat-label">Currently owed</div>
           <div class="stat-main" id="customer-credit-summary" style="font-size:17px;">None</div>
@@ -1157,12 +1289,12 @@
       </section>
 
       <section id="customer-sales-section" style="display:none;">
-        <p class="sec-title">Egg Sales History</p>
+        <p class="sec-title">Egg sales history</p>
         <div id="customer-sales-list"></div>
       </section>
 
       <section id="customer-ls-balance-section" style="display:none;">
-        <p class="sec-title">Livestock Balance</p>
+        <p class="sec-title">Livestock balance</p>
         <div class="stat-card">
           <div class="stat-label" id="customer-ls-balance-label">All settled</div>
           <div class="stat-main" id="customer-ls-balance-amount">£0.00</div>
@@ -1170,7 +1302,7 @@
       </section>
 
       <section id="customer-ls-sales-section" style="display:none;">
-        <p class="sec-title">Livestock Sales History</p>
+        <p class="sec-title">Livestock sales history</p>
         <div id="customer-ls-sales-list"></div>
       </section>
 
@@ -1182,7 +1314,7 @@
     <!-- LIVESTOCK SALES TAB -->
     <div id="tab-livestock-sales" class="tab-panel">
       <p class="eyebrow">Sales</p>
-      <h1>Livestock Sales</h1>
+      <h1>Livestock sales</h1>
       <p class="sub">Log sales to customers and keep track of who owes what.</p>
 
       <div id="ls-none-enabled-note" style="display:none;">
@@ -1191,7 +1323,7 @@
 
       <div id="ls-sale-section-wrap">
         <section id="ls-log-section">
-          <p class="sec-title">Log A Sale</p>
+          <p class="sec-title">Log a sale</p>
           <div class="row">
             <div><label>Date</label><input type="date" id="ls-sale-date"></div>
           </div>
@@ -1233,13 +1365,13 @@
         </section>
 
         <section>
-          <p class="sec-title">Sales Totals</p>
+          <p class="sec-title">Sales totals</p>
           <div class="stat-grid" id="ls-sales-stats"></div>
         </section>
 
         <section>
           <details id="ls-sales-history-section">
-            <summary class="sec-title">Sales History (<span id="ls-sales-history-count">0</span>)</summary>
+            <summary class="sec-title">Sales history (<span id="ls-sales-history-count">0</span>)</summary>
             <div class="row">
               <div><label>Search</label><input type="text" id="ls-sales-history-search" oninput="renderLsSalesHistoryList()" placeholder="Search by customer…"></div>
             </div>
@@ -1256,7 +1388,7 @@
       <p class="sub">Record animals arriving on or leaving the holding.</p>
 
       <section id="movement-form-section">
-        <p class="sec-title" id="movement-form-title">Log A Movement</p>
+        <p class="sec-title" id="movement-form-title">Log a movement</p>
         <p class="share-note" style="margin-bottom:10px;">This covers your whole holding, so it's the same list whether you're viewing it from Poultry or Livestock.</p>
         <div class="row">
           <div><label>Date</label><input type="date" id="movement-date"></div>
@@ -1295,7 +1427,7 @@
 
       <section id="movement-animals-section" style="display:none;">
         <div class="row" style="margin-bottom:8px;">
-          <p class="sec-title" style="margin:0;">Animals Moved</p>
+          <p class="sec-title" style="margin:0;">Animals moved</p>
           <button type="button" class="btn secondary" id="movement-select-all-btn" onclick="toggleAllMovementAnimalIds()">Deselect all</button>
         </div>
         <div id="movement-animals-list"></div>
@@ -1306,7 +1438,7 @@
 
       <section>
         <details id="movements-history-section">
-          <summary class="sec-title">Movement History (<span id="movements-history-count">0</span>)</summary>
+          <summary class="sec-title">Movement history (<span id="movements-history-count">0</span>)</summary>
           <div id="movements-history-list"></div>
         </details>
       </section>
@@ -1315,11 +1447,11 @@
     <!-- PURCHASES TAB -->
     <div id="tab-purchases" class="tab-panel">
       <p class="eyebrow">Purchases</p>
-      <h1>Log Purchase</h1>
+      <h1>Log purchase</h1>
       <p class="sub">Log what you spend, split it across coops and flocks, and see profit &amp; loss.</p>
 
       <section id="purchase-log-section">
-        <p class="sec-title" id="purchase-form-title">Log A Purchase</p>
+        <p class="sec-title" id="purchase-form-title">Log a purchase</p>
         <div class="row">
           <div><label>Date</label><input type="date" id="purchase-date"></div>
           <div><label>Vendor (optional)</label><input type="text" id="purchase-vendor" placeholder="e.g. Local Feed Store"></div>
@@ -1359,7 +1491,7 @@
       </section>
 
       <section>
-        <p class="sec-title">Profit &amp; Loss</p>
+        <p class="sec-title">Profit &amp; loss</p>
         <div class="stat-card" style="margin-bottom:12px;">
           <div class="stat-label">Total (all coops &amp; flocks)</div>
           <div class="stat-main" id="purchases-pl-total">£0.00</div>
@@ -1383,14 +1515,14 @@
 
       <section>
         <details id="purchases-history-section">
-          <summary class="sec-title">Purchase History (<span id="purchases-history-count">0</span>)</summary>
+          <summary class="sec-title">Purchase history (<span id="purchases-history-count">0</span>)</summary>
           <div id="purchases-history-list"></div>
         </details>
       </section>
 
       <section>
         <details id="purchase-import-section">
-          <summary class="sec-title">Import Previous Purchases</summary>
+          <summary class="sec-title">Import previous purchases</summary>
           <p class="share-note" style="margin-bottom:10px;">Paste rows copied straight from a spreadsheet — one per line, with a date and a fixed and/or running cost: <code>Date, Fixed cost, Running cost</code>. Leave a cost blank (or 0) to skip it for that row. Dates can be DD/MM/YYYY or YYYY-MM-DD.</p>
           <textarea id="purchase-import-text" placeholder="02/06/2025, 36.80&#10;28/07/2025, 41.64, 14.37"></textarea>
           <button class="btn full" style="margin-top:8px;" onclick="previewPurchaseImport()">Preview import</button>
@@ -1414,7 +1546,7 @@
       <p class="sub">Save common purchases &mdash; like layers feed &mdash; so you can add them to a purchase in one tap.</p>
 
       <section id="purchase-preset-form-section">
-        <p class="sec-title" id="purchase-preset-form-title">Add A Preset</p>
+        <p class="sec-title" id="purchase-preset-form-title">Add a preset</p>
         <div class="row">
           <div><label>Name</label><input type="text" id="preset-name" placeholder="e.g. Layers feed"></div>
           <div><label>Amount</label><input type="number" min="0" step="0.01" id="preset-amount" placeholder="e.g. 11.99"></div>
@@ -1441,7 +1573,7 @@
       </section>
 
       <section>
-        <p class="sec-title">Your Presets (<span id="purchase-presets-count">0</span>)</p>
+        <p class="sec-title">Your presets (<span id="purchase-presets-count">0</span>)</p>
         <div id="purchase-presets-list"></div>
       </section>
     </div>
@@ -1453,7 +1585,7 @@
       <p class="sub">Sharing, sales and app settings.</p>
 
       <section>
-        <p class="sec-title">Your Account</p>
+        <p class="sec-title">Your account</p>
         <p class="share-note">Logged in as <strong id="account-email-display"></strong>. Your password and account are managed in Home, for all the Williams Administration apps at once.</p>
         <a class="btn secondary full" href="https://home.williamsadmin.co.uk/#account" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">Change password or delete account in Home &#8599;</a>
         <button class="btn secondary full" style="margin-top:8px;" onclick="logout()">Log out</button>
@@ -1461,7 +1593,7 @@
 
       <section>
         <details>
-          <summary class="sec-title">Main Tabs</summary>
+          <summary class="sec-title">Main tabs</summary>
           <p class="share-note" style="margin-bottom:10px;">Choose which of the 4 main tabs show up, and which smaller tabs appear inside Poultry and Livestock.</p>
           <div class="checkbox-row">
             <input type="checkbox" id="mt-show-poultry">
@@ -1471,7 +1603,7 @@
             <input type="checkbox" id="mt-show-livestock">
             <label for="mt-show-livestock">Show Livestock tab</label>
           </div>
-          <p class="sec-title" style="margin-top:14px;font-size:11px;">Poultry Tabs</p>
+          <p class="sec-title" style="margin-top:14px;font-size:11px;">Poultry tabs</p>
           <div class="checkbox-row">
             <input type="checkbox" id="mt-poultry-eggs">
             <label for="mt-poultry-eggs">Egg Count</label>
@@ -1485,10 +1617,14 @@
             <label for="mt-poultry-health">Health Checks</label>
           </div>
           <div class="checkbox-row">
+            <input type="checkbox" id="mt-poultry-feed">
+            <label for="mt-poultry-feed">Feed</label>
+          </div>
+          <div class="checkbox-row">
             <input type="checkbox" id="mt-poultry-breeds">
             <label for="mt-poultry-breeds">Breeds</label>
           </div>
-          <p class="sec-title" style="margin-top:14px;font-size:11px;">Livestock Tabs</p>
+          <p class="sec-title" style="margin-top:14px;font-size:11px;">Livestock tabs</p>
           <div class="checkbox-row">
             <input type="checkbox" id="mt-livestock-chickens">
             <label for="mt-livestock-chickens">My Flock</label>
@@ -1496,6 +1632,10 @@
           <div class="checkbox-row">
             <input type="checkbox" id="mt-livestock-health">
             <label for="mt-livestock-health">Health Checks</label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="mt-livestock-feed">
+            <label for="mt-livestock-feed">Feed</label>
           </div>
           <div class="checkbox-row">
             <input type="checkbox" id="mt-livestock-breeds">
@@ -1508,7 +1648,7 @@
 
       <section>
         <details>
-          <summary class="sec-title">Home Quick Links</summary>
+          <summary class="sec-title">Home quick links</summary>
           <p class="share-note" style="margin-bottom:10px;">Choose shortcuts to show on the Home page that jump straight to that section.</p>
           <div id="home-quick-links-options"></div>
           <button class="btn full" style="margin-top:4px;" onclick="saveHomeQuickLinks()">Save quick links</button>
@@ -1536,7 +1676,7 @@
 
       <section id="share-default-flock-section" style="display:none;">
         <details>
-          <summary class="sec-title">Default Flock</summary>
+          <summary class="sec-title">Default flock</summary>
           <p class="share-note" style="margin-bottom:10px;">Choose which flock this account sees first when logging in &mdash; handy if someone else should always land on a shared flock instead of their own.</p>
           <div class="row">
             <div><label>Open this flock by default</label><select id="default-flock-select" onchange="onDefaultFlockChange()"></select></div>
@@ -1547,7 +1687,7 @@
 
       <section id="share-manage-section" style="display:none;">
         <details>
-          <summary class="sec-title">Invite Someone</summary>
+          <summary class="sec-title">Invite someone</summary>
           <div class="row">
             <div><label>Email</label><input type="email" id="share-email" placeholder="them@example.com"></div>
             <div>
@@ -1566,14 +1706,14 @@
 
       <section id="share-list-section" style="display:none;">
         <details>
-          <summary class="sec-title">People With Access</summary>
+          <summary class="sec-title">People with access</summary>
           <div id="collaborator-list"></div>
         </details>
       </section>
 
       <section id="sales-settings-section">
         <details>
-          <summary class="sec-title">Sales Tracking</summary>
+          <summary class="sec-title">Sales tracking</summary>
           <div class="checkbox-row">
             <input type="checkbox" id="sales-enabled" onchange="onSalesEnabledToggle()">
             <label for="sales-enabled">Track egg sales to customers</label>
@@ -1611,7 +1751,7 @@
 
       <section id="livestock-sales-settings-section">
         <details>
-          <summary class="sec-title">Livestock Sales Tracking</summary>
+          <summary class="sec-title">Livestock sales tracking</summary>
           <p class="share-note" style="margin-bottom:10px;">Choose what you sell, and set a standard price for each.</p>
           <div class="checkbox-row">
             <input type="checkbox" id="ls-sell-wool" onchange="onLsSettingsToggle()">
@@ -1675,7 +1815,7 @@
 
       <section id="holding-movements-settings-section">
         <details>
-          <summary class="sec-title">Holding Register (Movements)</summary>
+          <summary class="sec-title">Holding register (movements)</summary>
           <div class="checkbox-row">
             <input type="checkbox" id="movements-enabled">
             <label for="movements-enabled">Track animal movements on/off the holding</label>
@@ -1688,7 +1828,7 @@
 
       <section id="chicken-import-section">
         <details>
-          <summary class="sec-title">Import Chickens</summary>
+          <summary class="sec-title">Import chickens</summary>
           <p class="share-note" style="margin-bottom:10px;">Paste one chicken (or duck, quail, etc.) per line. Just a name works, or add details separated by commas: <code>Name, Tag, Tag Colour, Animal, Breed, Gender, DOB (YYYY-MM-DD), Expected Eggs/Year, Egg Colour, Notes</code>. Animal defaults to Chicken if left blank. Anything after the Egg Colour is treated as notes, commas and all.</p>
           <textarea id="import-list-text" placeholder="Henrietta, 14, Red, Chicken, Rhode Island Red, Hen, 2024-03-15, 280, Blue, Rescued in 2024&#10;Clucky"></textarea>
           <button class="btn full" style="margin-top:8px;" id="import-preview-btn" onclick="previewImportList()">Preview import</button>
@@ -1735,7 +1875,7 @@ let isSignup = false;
 let flocks = []; // [{ ownerId, label, role: 'owner'|'editor'|'viewer' }]
 let currentFlockOwnerId = null;
 let currentRole = 'owner';
-let state = { eggs: [], chickens: [], healthChecks: [], coops: [], breeds: [], customers: [], sales: [], customerCredits: [], salesSettings: null, livestockSales: [], livestockSalesSettings: null, offspringRecords: [], headCounts: [], purchases: [], purchaseItems: [], purchasesSettings: null, purchasePresets: [], eggStockChecks: [], treatments: [], holdingMovements: [], holdingMovementsSettings: null };
+let state = { eggs: [], chickens: [], healthChecks: [], coops: [], breeds: [], customers: [], sales: [], customerCredits: [], salesSettings: null, livestockSales: [], livestockSalesSettings: null, offspringRecords: [], headCounts: [], purchases: [], purchaseItems: [], purchasesSettings: null, purchasePresets: [], eggStockChecks: [], treatments: [], holdingMovements: [], holdingMovementsSettings: null, feeds: [], feedLog: [] };
 let editingEggDate = null;
 let eggCoopFilter = ''; // '' = all coops, '__unassigned', or a coop id
 let editingBreedId = null;
@@ -1796,12 +1936,14 @@ const POULTRY_TABS = [
   { id: 'eggs', label: 'Egg Count' },
   { id: 'chickens', label: 'My Flock' },
   { id: 'health', label: 'Health Checks' },
+  { id: 'feed', label: 'Feed' },
   { id: 'breeds', label: 'Breeds' },
   { id: 'movements', label: 'Movements' }
 ];
 const LIVESTOCK_TABS = [
   { id: 'chickens', label: 'My Flock' },
   { id: 'health', label: 'Health Checks' },
+  { id: 'feed', label: 'Feed' },
   { id: 'breeds', label: 'Breeds' },
   { id: 'movements', label: 'Movements' }
 ];
@@ -1815,10 +1957,10 @@ const PURCHASES_TABS = [
 ];
 // customer-detail is opened from Sales, so it belongs to this section too.
 const PURCHASES_TAB_IDS = [...PURCHASES_TABS.map(t => t.id), 'customer-detail'];
-const CATEGORY_TAB_IDS = ['eggs', 'chickens', 'health', 'breeds', 'sales', 'livestock-sales'];
+const CATEGORY_TAB_IDS = ['eggs', 'chickens', 'health', 'feed', 'breeds', 'sales', 'livestock-sales'];
 const SECTIONLESS_TABS = ['overall', 'account'];
-const POULTRY_CUSTOMIZABLE_TAB_IDS = ['eggs', 'chickens', 'health', 'breeds'];
-const LIVESTOCK_CUSTOMIZABLE_TAB_IDS = ['chickens', 'health', 'breeds'];
+const POULTRY_CUSTOMIZABLE_TAB_IDS = ['eggs', 'chickens', 'health', 'feed', 'breeds'];
+const LIVESTOCK_CUSTOMIZABLE_TAB_IDS = ['chickens', 'health', 'feed', 'breeds'];
 let lastPoultryTab = 'eggs';
 let lastLivestockTab = 'chickens';
 let lastPurchasesTab = null;
@@ -1894,9 +2036,11 @@ function updatePurchasesSectionButton(){
 const HOME_QUICK_LINK_OPTIONS = [
   { id: 'poultry-eggs', label: 'Egg Count', category: 'poultry', tab: 'eggs' },
   { id: 'poultry-health', label: 'Poultry Health Checks', category: 'poultry', tab: 'health' },
+  { id: 'poultry-feed', label: 'Poultry Feed', category: 'poultry', tab: 'feed' },
   { id: 'poultry-breeds', label: 'Poultry Breeds', category: 'poultry', tab: 'breeds' },
   { id: 'poultry-sales', label: 'Poultry Sales', category: 'poultry', tab: 'sales' },
   { id: 'livestock-health', label: 'Livestock Health Checks', category: 'livestock', tab: 'health' },
+  { id: 'livestock-feed', label: 'Livestock Feed', category: 'livestock', tab: 'feed' },
   { id: 'livestock-breeds', label: 'Livestock Breeds', category: 'livestock', tab: 'breeds' },
   { id: 'livestock-sales', label: 'Livestock Sales', category: 'livestock', tab: 'livestock-sales' }
 ];
@@ -2012,6 +2156,14 @@ function switchSection(section){
   switchTab(target);
 }
 
+function scrollActiveSubtabIntoView(){
+  const wrap = document.getElementById('subtabbar-wrap');
+  const btn = wrap && wrap.querySelector('.tab-btn.active');
+  if(!btn || wrap.style.display === 'none') return;
+  const left = btn.offsetLeft - (wrap.clientWidth - btn.offsetWidth) / 2;
+  wrap.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+}
+
 function refreshSectionNav(){
   updatePurchasesSectionButton();
   if(currentSection === 'purchases' && !purchasesSectionTabs().length){ switchSection('overall'); return; }
@@ -2025,6 +2177,7 @@ function refreshSectionNav(){
   const activeEl = document.querySelector('.tab-panel.active');
   const activeTab = activeEl ? activeEl.id.replace('tab-', '') : null;
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+  scrollActiveSubtabIntoView();
   if(!tabs.some(t => t.id === activeTab) && activeTab !== 'customer-detail') switchTab(tabs[0] ? tabs[0].id : 'chickens');
 }
 
@@ -2036,6 +2189,7 @@ function switchTab(tab){
   if(subtabWrap) subtabWrap.style.display = sectionless ? 'none' : 'flex';
   if(!sectionless) renderSubtabbar();
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if(!sectionless) scrollActiveSubtabIntoView();
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
   if(!sectionless){
     if(currentSection === 'poultry') lastPoultryTab = tab;
@@ -2046,6 +2200,7 @@ function switchTab(tab){
   if(tab === 'chickens'){ refreshFlockViews(); populateCoopSelectOptions(); }
   if(tab === 'health'){ populateHcCoopSelectOptions(); renderHcSetupInfo(); renderHealthHistory(); }
   if(tab === 'breeds'){ if(!editingBreedId) resetBreedForm(); renderBreedsList(); }
+  if(tab === 'feed') renderFeedTab();
   if(tab === 'sales') renderSalesTab();
   if(tab === 'livestock-sales') renderLivestockSalesTab();
   if(tab === 'customers') renderCustomersList();
@@ -2138,7 +2293,7 @@ async function logout(){
   flocks = [];
   currentFlockOwnerId = null;
   currentRole = 'owner';
-  state = { eggs: [], chickens: [], healthChecks: [], coops: [], breeds: [], customers: [], sales: [], customerCredits: [], salesSettings: null, livestockSales: [], livestockSalesSettings: null, offspringRecords: [], headCounts: [], purchases: [], purchaseItems: [], purchasesSettings: null, purchasePresets: [], eggStockChecks: [], treatments: [], holdingMovements: [], holdingMovementsSettings: null };
+  state = { eggs: [], chickens: [], healthChecks: [], coops: [], breeds: [], customers: [], sales: [], customerCredits: [], salesSettings: null, livestockSales: [], livestockSalesSettings: null, offspringRecords: [], headCounts: [], purchases: [], purchaseItems: [], purchasesSettings: null, purchasePresets: [], eggStockChecks: [], treatments: [], holdingMovements: [], holdingMovementsSettings: null, feeds: [], feedLog: [] };
   showPoultrySection = true;
   showLivestockSection = true;
   hiddenPoultryTabIds = [];
@@ -2641,7 +2796,345 @@ async function loadFlockData(){
   state.treatments = (treatmentsRes.data || []).map(rowToTreatment);
   state.holdingMovements = (holdingMovementsRes.data || []).map(rowToHoldingMovement);
   state.holdingMovementsSettings = rowToHoldingMovementsSettings(holdingMovementsSettingsRes.data);
+  await loadFeedData();
   updatePurchasesSectionButton();
+}
+
+// ---------- FEED ----------
+// Each feed (keeper_feeds) has a log (keeper_feed_log): bags bought, a bag
+// opened, or a count of the full bags in store. How long a bag lasts comes
+// from the openings (or, until there are two, from the purchases, or your
+// own estimate); from that and what's in store Keeper says when you'll run
+// out, and how much to buy before the shops close.
+let feedAvailable = true, editingFeedId = null, feedPlanTouched = false;
+const FEED_UNITS = { bag: ['bag', 'bags'], sack: ['sack', 'sacks'], bale: ['bale', 'bales'], tub: ['tub', 'tubs'], box: ['box', 'boxes'] };
+function feedUnit(f, n){ const u = FEED_UNITS[f.unit] || FEED_UNITS.bag; return n === 1 ? u[0] : u[1]; }
+function feedQty(f, n){ const r = Math.round(n * 10) / 10; return `${r} ${feedUnit(f, r)}`; }
+
+function rowToFeed(r){
+  return { id: r.id, name: r.name || '', category: r.category || 'poultry', unit: r.unit || 'bag', bagKg: r.bag_kg != null ? Number(r.bag_kg) : null,
+    daysPerBag: r.days_per_bag != null ? Number(r.days_per_bag) : null, warnDays: r.warn_days != null ? Number(r.warn_days) : 7, notes: r.notes || '', createdAt: r.created_at };
+}
+function rowToFeedLog(r){
+  return { id: r.id, feedId: r.feed_id, date: r.date, kind: r.kind, quantity: Number(r.quantity) || 0, cost: r.cost != null ? Number(r.cost) : null,
+    purchaseId: r.purchase_id || null, createdAt: r.created_at || '' };
+}
+async function loadFeedData(){
+  const [fRes, lRes] = await Promise.all([
+    sb.from('keeper_feeds').select('*').eq('owner_id', currentFlockOwnerId).order('name'),
+    sb.from('keeper_feed_log').select('*').eq('owner_id', currentFlockOwnerId).order('date', { ascending: true })
+  ]);
+  feedAvailable = !fRes.error && !lRes.error;
+  state.feeds = (fRes.data || []).map(rowToFeed);
+  state.feedLog = (lRes.data || []).map(rowToFeedLog);
+}
+
+function dayNumber(dateStr){ return Math.round(Date.parse(dateStr + 'T00:00:00Z') / 86400000); }
+function dateFromDayNumber(n){ return new Date(n * 86400000).toISOString().slice(0, 10); }
+function feedDateNice(dateStr){ return new Date(dateStr + 'T00:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); }
+
+// Everything Keeper knows about one feed, as of today.
+function feedStats(f){
+  const today = dayNumber(todayStr());
+  const log = state.feedLog.filter(l => l.feedId === f.id)
+    .sort((a, b) => a.date.localeCompare(b.date) || String(a.createdAt).localeCompare(String(b.createdAt)));
+  // Full ones in store: the latest count, plus bought, less opened, since.
+  let stock = 0;
+  log.forEach(l => {
+    if(l.kind === 'stock') stock = l.quantity;
+    else if(l.kind === 'bought') stock += l.quantity;
+    else if(l.kind === 'opened') stock = Math.max(0, stock - l.quantity);
+  });
+  const opens = log.filter(l => l.kind === 'opened').map(l => dayNumber(l.date));
+  const buys = log.filter(l => l.kind === 'bought');
+  // How many days one lasts: from the last few openings (one at a time), then
+  // from the purchases, then your own estimate.
+  let daysPerBag = null, source = null;
+  if(opens.length >= 2){
+    const recent = opens.slice(-7);
+    const span = recent[recent.length - 1] - recent[0];
+    if(span > 0){ daysPerBag = span / (recent.length - 1); source = 'openings'; }
+  }
+  if(daysPerBag == null && buys.length >= 2){
+    const span = dayNumber(buys[buys.length - 1].date) - dayNumber(buys[0].date);
+    const used = buys.slice(0, -1).reduce((s, l) => s + l.quantity, 0);
+    if(span > 0 && used > 0){ daysPerBag = span / used; source = 'purchases'; }
+  }
+  if(daysPerBag == null && f.daysPerBag){ daysPerBag = f.daysPerBag; source = 'estimate'; }
+  const lastOpen = opens.length ? opens[opens.length - 1] : null;
+  // How much of the open one is left, going by how long one usually lasts.
+  const openLeft = daysPerBag && lastOpen != null ? Math.min(1, Math.max(0, 1 - (today - lastOpen) / daysPerBag)) : 0;
+  const daysLeft = daysPerBag ? (stock + openLeft) * daysPerBag : null;
+  const runOut = daysLeft != null ? dateFromDayNumber(today + Math.floor(daysLeft)) : null;
+  const status = daysLeft == null ? 'learning' : daysLeft < 1 ? 'out' : daysLeft <= (f.warnDays || 7) ? 'low' : 'ok';
+  const costed = buys.filter(l => l.cost != null && l.quantity > 0);
+  const costPerBag = costed.length ? costed.reduce((s, l) => s + l.cost, 0) / costed.reduce((s, l) => s + l.quantity, 0) : null;
+  return {
+    log, stock, opens: opens.length, daysPerBag, source, lastOpen: lastOpen != null ? dateFromDayNumber(lastOpen) : null, openLeft, daysLeft, runOut, status,
+    kgPerDay: daysPerBag && f.bagKg ? f.bagKg / daysPerBag : null,
+    costPerBag, perMonth: daysPerBag && costPerBag != null ? costPerBag * 30.4 / daysPerBag : null
+  };
+}
+const FEED_STATUS = { ok: ['Plenty', 'ok'], low: ['Buy soon', 'low'], out: ['Run out', 'out'], learning: ['Learning', 'learning'] };
+function feedDaysText(d){
+  if(d == null) return '';
+  if(d < 1) return 'Run out';
+  const n = Math.floor(d);
+  if(n >= 21) return `About ${Math.round(n / 7)} weeks left`;
+  return `${n} day${n === 1 ? '' : 's'} left`;
+}
+function feedUsageText(f, st){
+  if(!st.daysPerBag) return '';
+  const d = st.daysPerBag;
+  const each = d >= 1.5 ? `${feedUnit(f, 1)} every ${Math.round(d * 10) / 10} days` : `${Math.round(10 / d) / 10} ${feedUnit(f, 2)} a day`;
+  return `About a ${each}` + (st.kgPerDay ? ` (${st.kgPerDay >= 1 ? (Math.round(st.kgPerDay * 10) / 10) + ' kg' : Math.round(st.kgPerDay * 1000) + ' g'} a day)` : '');
+}
+
+function feedsForCategory(cat){ return state.feeds.filter(f => f.category === cat); }
+
+function feedCardHtml(f){
+  const st = feedStats(f), ro = isReadOnly();
+  const [label, cls] = FEED_STATUS[st.status];
+  const sourceNote = st.source === 'estimate' ? 'Using your estimate until Keeper has seen two bags opened.'
+    : st.source === 'purchases' ? 'Worked out from your purchases until two bags have been opened.' : '';
+  const hist = st.log.slice().reverse().slice(0, 12).map(l => `
+      <div class="log-item"><div><strong>${l.kind === 'bought' ? 'Bought ' + feedQty(f, l.quantity) : l.kind === 'opened' ? 'Opened ' + (l.quantity === 1 ? 'one' : feedQty(f, l.quantity)) : 'Counted ' + feedQty(f, l.quantity) + ' in store'}</strong>
+        <div class="text-dim" style="font-size:12.5px;">${feedDateNice(l.date)}${l.cost != null ? ' &middot; ' + formatMoney(l.cost) : ''}</div></div>
+        ${ro ? '' : `<button class="icon-btn danger" aria-label="Delete" onclick="deleteFeedLog('${l.id}')">&#10005;</button>`}</div>`).join('');
+  return `
+    <section class="feed-card feed-${cls}" id="feed-${f.id}">
+      <div class="feed-head">
+        <div style="min-width:0;"><div class="feed-name">${escapeHtml(f.name)}</div>
+          <div class="chicken-meta">${f.bagKg ? f.bagKg + ' kg ' : ''}${feedUnit(f, 2)}</div></div>
+        <span class="feed-pill ${cls}">${label}</span>
+      </div>
+      ${st.daysLeft != null ? `
+      <div class="feed-big">${feedDaysText(st.daysLeft)}</div>
+      <div class="feed-sub">${st.daysLeft < 1 ? 'Time to buy more' : 'Runs out around ' + feedDateNice(st.runOut)}</div>` : `
+      <div class="feed-sub" style="margin-top:6px;">Tap <strong>Opened a ${feedUnit(f, 1)}</strong> each time you start one. After two, Keeper knows how long one lasts.</div>`}
+      <div class="feed-facts">
+        <div><span>In store</span><strong>${feedQty(f, st.stock)}</strong>${st.lastOpen ? `<small>+ one open since ${feedDateNice(st.lastOpen)}</small>` : ''}</div>
+        <div><span>Usage</span><strong>${st.daysPerBag ? feedUsageText(f, st).replace('About a ', '1 ') : '–'}</strong>${st.perMonth != null ? `<small>About ${formatMoney(st.perMonth)} a month</small>` : ''}</div>
+      </div>
+      ${sourceNote ? `<p class="share-note" style="margin:8px 0 0;font-size:12.5px;">${sourceNote}</p>` : ''}
+      ${ro ? '' : `
+      <div class="feed-actions">
+        <button class="btn" onclick="feedOpened('${f.id}')">Opened a ${feedUnit(f, 1)}</button>
+        <button class="btn secondary" onclick="toggleFeedPanel('${f.id}', 'buy')">Bought some</button>
+      </div>
+      <div class="feed-panel" id="feed-buy-${f.id}" hidden>
+        <div class="row">
+          <div><label for="feed-buy-qty-${f.id}">How many</label><input type="number" id="feed-buy-qty-${f.id}" min="1" step="1" value="1" inputmode="numeric"></div>
+          <div><label for="feed-buy-cost-${f.id}">Total cost (optional)</label><input type="number" id="feed-buy-cost-${f.id}" min="0" step="0.01" inputmode="decimal" placeholder="£"></div>
+        </div>
+        <div class="row"><div><label for="feed-buy-date-${f.id}">Date</label><input type="date" id="feed-buy-date-${f.id}" value="${todayStr()}"></div></div>
+        ${purchasesEnabled() ? `<div class="checkbox-row"><input type="checkbox" id="feed-buy-purchase-${f.id}" checked><label for="feed-buy-purchase-${f.id}">Also add the cost to Purchases</label></div>` : ''}
+        <button class="btn full" onclick="feedBought('${f.id}')">Save</button>
+      </div>`}
+      <details class="feed-more">
+        <summary>More</summary>
+        ${ro ? '' : `
+        <div class="row" style="margin-top:10px;align-items:flex-end;">
+          <div><label for="feed-count-${f.id}">Count what's in store (full ones)</label><input type="number" id="feed-count-${f.id}" min="0" step="1" inputmode="numeric" placeholder="${Math.round(st.stock)}"></div>
+          <div style="flex:0 0 auto;min-width:0;"><button class="btn secondary" onclick="feedCounted('${f.id}')">Update</button></div>
+        </div>`}
+        ${hist ? `<p class="sec-title" style="margin:12px 0 8px;font-size:13px;">History</p>${hist}` : '<p class="empty" style="margin-top:10px;">Nothing logged yet.</p>'}
+        ${ro ? '' : `<button class="btn secondary full" style="margin-top:6px;" onclick="editFeed('${f.id}')">Edit ${escapeHtml(f.name)}</button>`}
+      </details>
+      <div class="status" id="feed-card-status-${f.id}"></div>
+    </section>`;
+}
+function toggleFeedPanel(id, which){
+  const el = document.getElementById(`feed-${which}-${id}`);
+  if(el) el.hidden = !el.hidden;
+}
+
+function renderFeedTab(){
+  const cat = currentCategory === 'livestock' ? 'livestock' : 'poultry';
+  document.getElementById('feed-unavailable').style.display = feedAvailable ? 'none' : 'block';
+  const feeds = feedsForCategory(cat);
+  document.getElementById('feed-list').innerHTML = feeds.length ? feeds.map(feedCardHtml).join('')
+    : (feedAvailable ? `<section class="feed-empty"><p class="sec-title">No feed yet</p><p class="share-note" style="margin:0;">Add the ${cat === 'livestock' ? 'feed and hay your animals' : 'feed your birds'} get through, e.g. ${cat === 'livestock' ? 'Sheep nuts or Hay' : 'Layers pellets or Mixed corn'}.</p></section>` : '');
+  document.getElementById('feed-form-section').style.display = (!feedAvailable || isReadOnly()) ? 'none' : 'block';
+  if(!feeds.length && feedAvailable && !isReadOnly()) document.getElementById('feed-form-details').open = true;
+  if(!editingFeedId) resetFeedForm(true);
+  document.getElementById('feed-plan-section').style.display = feeds.length ? 'block' : 'none';
+  renderFeedPlanPresets();
+  renderFeedPlan();
+}
+
+// ----- Plan ahead
+function feedPlanPresets(){
+  const t = new Date(todayStr() + 'T00:00:00'), y = t.getFullYear();
+  const fmt = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  // Christmas: shops shut from Christmas Eve afternoon to the first working days of January.
+  let xFrom = new Date(y, 11, 24), xTo = new Date(y + 1, 0, 2);
+  if(t > xTo) { xFrom = new Date(y + 1, 11, 24); xTo = new Date(y + 2, 0, 2); }
+  if(t > new Date(y, 11, 24) && t <= new Date(y + 1, 0, 2)) xFrom = t;   // already in it
+  const nd = n => { const d = new Date(t); d.setDate(d.getDate() + n); return d; };
+  return [['Christmas', fmt(xFrom), fmt(xTo)], ['Next week', fmt(nd(1)), fmt(nd(7))], ['Next 2 weeks', fmt(nd(1)), fmt(nd(14))]];
+}
+function renderFeedPlanPresets(){
+  const el = document.getElementById('feed-plan-presets');
+  const ps = feedPlanPresets();
+  el.innerHTML = ps.map(([n, a, b]) => `<button type="button" class="chip" onclick="setFeedPlan('${a}','${b}')">${n}</button>`).join('');
+  if(!feedPlanTouched || !document.getElementById('feed-plan-from').value){ document.getElementById('feed-plan-from').value = ps[0][1]; document.getElementById('feed-plan-to').value = ps[0][2]; }
+}
+function setFeedPlan(a, b){ feedPlanTouched = true; document.getElementById('feed-plan-from').value = a; document.getElementById('feed-plan-to').value = b; renderFeedPlan(); }
+function renderFeedPlan(){
+  const out = document.getElementById('feed-plan-result');
+  if(!out) return;
+  const from = document.getElementById('feed-plan-from').value, to = document.getElementById('feed-plan-to').value;
+  const spare = Math.max(0, Number(document.getElementById('feed-plan-spare').value) || 0);
+  if(document.activeElement && ['feed-plan-from', 'feed-plan-to'].includes(document.activeElement.id)) feedPlanTouched = true;
+  if(!from || !to || to < from){ out.innerHTML = '<p class="empty">Choose when the shops close and open again.</p>'; return; }
+  const today = dayNumber(todayStr());
+  const shut = Math.max(today, dayNumber(from)), open = dayNumber(to);
+  const cat = currentCategory === 'livestock' ? 'livestock' : 'poultry';
+  const rows = feedsForCategory(cat).map(f => {
+    const st = feedStats(f);
+    if(!st.daysPerBag) return `<div class="plan-row"><strong>${escapeHtml(f.name)}</strong><span class="text-dim">Not enough to go on yet: open a couple of ${feedUnit(f, 2)}, or add an estimate.</span></div>`;
+    // Enough to last until the shops open again, plus the spare days.
+    const daysNeeded = open - today + spare;
+    const use = daysNeeded / st.daysPerBag;          // bags, counting what's left in the open one
+    const have = st.stock + st.openLeft;
+    const toBuy = Math.max(0, Math.ceil(use - have - 0.05));
+    const buyBy = dateFromDayNumber(Math.max(today, shut - 1));
+    const amount = n => n < 0.95 ? (n < 0.3 ? 'a little' : n < 0.7 ? 'about half a ' + feedUnit(f, 1) : 'most of a ' + feedUnit(f, 1)) : 'about ' + feedQty(f, Math.round(n * 2) / 2);
+    const openPart = st.openLeft >= 0.7 ? 'most of' : st.openLeft >= 0.35 ? 'about half of' : 'a bit of';
+    const haveText = st.stock >= 1 ? `${feedQty(f, st.stock)} in store${st.openLeft > 0.05 ? ` plus ${openPart} the open one` : ''}`
+      : st.openLeft > 0.05 ? `just ${openPart} the open one` : 'none left';
+    return `<div class="plan-row ${toBuy ? 'buy' : 'fine'}"><strong>${escapeHtml(f.name)}</strong>
+      ${toBuy ? `<span class="plan-buy">Buy ${feedQty(f, toBuy)}${shut > today + 1 ? ' by ' + feedDateNice(buyBy) : shut > today ? ' today' : ' now'}</span>` : '<span class="plan-ok">You have enough</span>'}
+      <span class="text-dim">Up to ${feedDateNice(dateFromDayNumber(open))}${spare ? ` and ${spare} spare day${spare === 1 ? '' : 's'}` : ''} you'll use ${amount(use)}. You have ${haveText}${st.runOut ? `, enough until about ${feedDateNice(st.runOut)}` : ''}.</span></div>`;
+  });
+  out.innerHTML = rows.join('');
+}
+
+// ----- Logging
+async function addFeedLog(f, kind, quantity, date, extra){
+  const row = { id: crypto.randomUUID(), owner_id: currentFlockOwnerId, feed_id: f.id, date: date || todayStr(), kind, quantity, ...(extra || {}) };
+  const { error } = await sb.from('keeper_feed_log').insert(row);
+  if(error){ setStatus('feed-card-status-' + f.id, error.message, true); return false; }
+  state.feedLog.push(rowToFeedLog({ ...row, created_at: new Date().toISOString() }));
+  return true;
+}
+async function feedOpened(id){
+  const f = state.feeds.find(x => x.id === id); if(!f) return;
+  const st = feedStats(f);
+  if(st.lastOpen === todayStr() && !await hsConfirm(`You've already opened a ${feedUnit(f, 1)} of ${f.name} today. Log another one?`, { ok: 'Log another' })) return;
+  if(!await addFeedLog(f, 'opened', 1)) return;
+  refreshFeedViews();
+  const after = feedStats(f);
+  setStatus('feed-card-status-' + id, `Logged.${after.stock < 1 ? ` That was your last full ${feedUnit(f, 1)}.` : ''}`, false);
+}
+async function feedBought(id){
+  const f = state.feeds.find(x => x.id === id); if(!f) return;
+  const qty = Number(document.getElementById('feed-buy-qty-' + id).value);
+  if(!(qty > 0)){ setStatus('feed-card-status-' + id, 'Enter how many you bought.', true); return; }
+  const costRaw = document.getElementById('feed-buy-cost-' + id).value;
+  const cost = costRaw === '' ? null : Number(costRaw);
+  if(cost != null && !(cost >= 0)){ setStatus('feed-card-status-' + id, 'Enter the cost as a number, e.g. 24.50.', true); return; }
+  const date = document.getElementById('feed-buy-date-' + id).value || todayStr();
+  const alsoPurchase = cost && document.getElementById('feed-buy-purchase-' + id) && document.getElementById('feed-buy-purchase-' + id).checked;
+  let purchaseId = null;
+  if(alsoPurchase){
+    purchaseId = crypto.randomUUID();
+    const { error } = await sb.from('purchases').insert({ id: purchaseId, owner_id: currentFlockOwnerId, date, total: cost, notes: `${feedQty(f, qty)} of ${f.name}`, cost_type: 'running' });
+    if(error){ setStatus('feed-card-status-' + id, error.message, true); return; }
+  }
+  if(!await addFeedLog(f, 'bought', qty, date, { cost, purchase_id: purchaseId })) return;
+  if(purchaseId) await loadFlockData();
+  refreshFeedViews();
+  setStatus('feed-card-status-' + id, purchaseId ? 'Saved, and added to Purchases.' : 'Saved.', false);
+}
+async function feedCounted(id){
+  const f = state.feeds.find(x => x.id === id); if(!f) return;
+  const v = document.getElementById('feed-count-' + id).value;
+  if(v === '' || !(Number(v) >= 0)){ setStatus('feed-card-status-' + id, 'Enter how many full ones are in store.', true); return; }
+  if(!await addFeedLog(f, 'stock', Number(v))) return;
+  refreshFeedViews();
+  setStatus('feed-card-status-' + id, 'Updated.', false);
+}
+async function deleteFeedLog(logId){
+  const l = state.feedLog.find(x => x.id === logId); if(!l) return;
+  if(!await hsConfirm('Delete this from the feed history?')) return;
+  const { error } = await sb.from('keeper_feed_log').delete().eq('id', logId);
+  if(error){ setStatus('feed-card-status-' + l.feedId, error.message, true); return; }
+  state.feedLog = state.feedLog.filter(x => x.id !== logId);
+  refreshFeedViews(l.feedId);
+}
+function refreshFeedViews(keepOpenId){
+  const open = new Set([...document.querySelectorAll('#feed-list details.feed-more[open]')].map(d => d.closest('.feed-card').id));
+  if(document.getElementById('tab-feed').classList.contains('active')) renderFeedTab();
+  open.forEach(id => { const d = document.querySelector(`#${id} details.feed-more`); if(d) d.open = true; });
+  renderOverallPage();
+}
+
+// ----- Add / edit a feed
+function resetFeedForm(keepOpen){
+  editingFeedId = null;
+  ['feed-name', 'feed-kg', 'feed-stock', 'feed-days'].forEach(i => { document.getElementById(i).value = ''; });
+  document.getElementById('feed-unit').value = 'bag';
+  document.getElementById('feed-warn').value = 7;
+  document.getElementById('feed-opened-today').value = 'yes';
+  document.getElementById('feed-stock-row').style.display = 'flex';
+  document.getElementById('feed-form-title').textContent = 'Add a feed';
+  document.getElementById('feed-save-btn').textContent = 'Add feed';
+  document.getElementById('feed-edit-actions').style.display = 'none';
+  if(!keepOpen) document.getElementById('feed-form-details').open = false;
+}
+function editFeed(id){
+  const f = state.feeds.find(x => x.id === id); if(!f) return;
+  editingFeedId = id;
+  document.getElementById('feed-name').value = f.name;
+  document.getElementById('feed-unit').value = f.unit;
+  document.getElementById('feed-kg').value = f.bagKg != null ? f.bagKg : '';
+  document.getElementById('feed-days').value = f.daysPerBag != null ? f.daysPerBag : '';
+  document.getElementById('feed-warn').value = f.warnDays;
+  document.getElementById('feed-stock-row').style.display = 'none';
+  document.getElementById('feed-form-title').textContent = 'Edit ' + f.name;
+  document.getElementById('feed-save-btn').textContent = 'Save changes';
+  document.getElementById('feed-edit-actions').style.display = 'flex';
+  const d = document.getElementById('feed-form-details'); d.open = true;
+  d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function saveFeed(){
+  const name = document.getElementById('feed-name').value.trim();
+  if(!name){ setStatus('feed-status', 'Give the feed a name.', true); return; }
+  const num = id => { const v = document.getElementById(id).value; return v === '' ? null : Number(v); };
+  const payload = { name, unit: document.getElementById('feed-unit').value, bag_kg: num('feed-kg'), days_per_bag: num('feed-days'),
+    warn_days: Math.max(1, Math.round(num('feed-warn') || 7)) };
+  if([payload.bag_kg, payload.days_per_bag].some(v => v != null && !(v >= 0))){ setStatus('feed-status', 'Use numbers for the weight and days.', true); return; }
+  if(editingFeedId){
+    const { error } = await sb.from('keeper_feeds').update(payload).eq('id', editingFeedId);
+    if(error){ setStatus('feed-status', error.message, true); return; }
+  } else {
+    const id = crypto.randomUUID();
+    const category = currentCategory === 'livestock' ? 'livestock' : 'poultry';
+    const { error } = await sb.from('keeper_feeds').insert({ id, owner_id: currentFlockOwnerId, category, ...payload });
+    if(error){ setStatus('feed-status', error.message, true); return; }
+    const f = rowToFeed({ id, category, ...payload });
+    state.feeds.push(f);
+    // The open one came out of the store, so count it in before opening it.
+    const stock = num('feed-stock') || 0, openNow = document.getElementById('feed-opened-today').value === 'yes';
+    await addFeedLog(f, 'stock', stock + (openNow ? 1 : 0));
+    if(openNow) await addFeedLog(f, 'opened', 1);
+  }
+  await loadFeedData();
+  resetFeedForm();
+  refreshFeedViews();
+  setStatus('feed-status', 'Saved.', false);
+}
+async function deleteFeed(){
+  const f = state.feeds.find(x => x.id === editingFeedId); if(!f) return;
+  if(!await hsConfirm(`Delete ${f.name} and its history? Anything it added to Purchases stays there.`)) return;
+  const { error } = await sb.from('keeper_feeds').delete().eq('id', f.id);
+  if(error){ setStatus('feed-status', error.message, true); return; }
+  state.feeds = state.feeds.filter(x => x.id !== f.id);
+  state.feedLog = state.feedLog.filter(x => x.feedId !== f.id);
+  resetFeedForm();
+  refreshFeedViews();
 }
 
 // ---------- EGG COUNT ----------
@@ -2738,7 +3231,7 @@ function renderEggCoopRows(){
 function resetEggForm(){
   editingEggDate = null;
   document.getElementById('egg-date').value = todayStr();
-  document.getElementById('egg-form-title').textContent = 'Log Eggs';
+  document.getElementById('egg-form-title').textContent = 'Log eggs';
   document.getElementById('egg-cancel-btn').style.display = 'none';
   renderEggCoopRows();
 }
@@ -3268,7 +3761,7 @@ function resetBreedForm(){
   document.getElementById('breed-egg-colour').value = '';
   document.getElementById('breed-point-of-lay').value = '';
   document.getElementById('breed-colours').value = '';
-  document.getElementById('breed-form-title').textContent = 'Add A Breed';
+  document.getElementById('breed-form-title').textContent = 'Add a breed';
   document.getElementById('breed-cancel-btn').style.display = 'none';
   onBreedAnimalChange();
 }
@@ -3319,7 +3812,7 @@ function editBreed(id){
   document.getElementById('breed-egg-colour').value = b.eggColour || '';
   document.getElementById('breed-point-of-lay').value = b.pointOfLayWeeks || '';
   document.getElementById('breed-colours').value = (b.colours || []).join(', ');
-  document.getElementById('breed-form-title').textContent = 'Edit Breed';
+  document.getElementById('breed-form-title').textContent = 'Edit breed';
   document.getElementById('breed-cancel-btn').style.display = 'block';
   onBreedAnimalChange();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4274,7 +4767,7 @@ function editChicken(id){
   document.getElementById('ch-deceased').checked = !!c.isDeceased;
   document.getElementById('ch-deceased-date').value = c.deceasedDate || '';
   document.getElementById('ch-deceased-date-row').style.display = c.isDeceased ? 'flex' : 'none';
-  document.getElementById('chicken-form-title').textContent = 'Edit Animal';
+  document.getElementById('chicken-form-title').textContent = 'Edit animal';
   document.getElementById('ch-cancel-btn').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -4509,9 +5002,9 @@ function applyCategoryChrome(){
   if(ageListSection) ageListSection.style.display = isLivestock ? 'block' : 'none';
 
   const addCoopSummary = document.getElementById('add-coop-summary');
-  if(addCoopSummary) addCoopSummary.textContent = `+ Add A ${word}`;
+  if(addCoopSummary) addCoopSummary.textContent = `Add a ${word.toLowerCase()}`;
   const addCoopBtn = document.getElementById('add-coop-submit-btn');
-  if(addCoopBtn) addCoopBtn.textContent = `+ Add ${word}`;
+  if(addCoopBtn) addCoopBtn.textContent = `Add ${word.toLowerCase()}`;
   const newCoopNameInput = document.getElementById('new-coop-name');
   if(newCoopNameInput) newCoopNameInput.placeholder = isLivestock ? 'e.g. North Field' : 'e.g. Main Coop';
   const coopsTitle = document.getElementById('coops-section-title');
@@ -4758,10 +5251,111 @@ function renderOverallSectionHtml(category){
 function renderOverallPage(){
   renderOverallEggReminder();
   renderHomeQuickLinksSection();
+  renderDashboard();
   const poultryEl = document.getElementById('overall-poultry-list');
   const livestockEl = document.getElementById('overall-livestock-list');
   if(poultryEl) poultryEl.innerHTML = renderOverallSectionHtml('poultry');
   if(livestockEl) livestockEl.innerHTML = renderOverallSectionHtml('livestock');
+  const ps = document.getElementById('overall-poultry-section'), ls = document.getElementById('overall-livestock-section');
+  if(ps) ps.style.display = showPoultrySection ? 'block' : 'none';
+  if(ls) ls.style.display = showLivestockSection ? 'block' : 'none';
+}
+
+// ---------- HOME DASHBOARD ----------
+// Today at a glance: eggs, head counts, anything needing attention (feed
+// running low, animals still in a withdrawal period) and one-tap shortcuts.
+function activeWithdrawals(){
+  const today = todayStr();
+  return state.treatments.map(t => {
+    if(t.withdrawalDays == null) return null;
+    const d = new Date(t.date + 'T00:00:00'); d.setDate(d.getDate() + t.withdrawalDays);
+    const until = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    return until > today ? { t, until } : null;
+  }).filter(Boolean).sort((a, b) => a.until.localeCompare(b.until));
+}
+function dashTile(label, value, sub, onclick){
+  return `<button type="button" class="dash-tile" ${onclick ? `onclick="${onclick}"` : 'disabled'}><span class="dash-tile-label">${label}</span><span class="dash-tile-value">${value}</span>${sub ? `<span class="dash-tile-sub">${sub}</span>` : ''}</button>`;
+}
+function dashAction(icon, label, onclick){
+  return `<button type="button" class="dash-action" onclick="${onclick}"><span class="dash-action-icon">${icon}</span><span>${label}</span></button>`;
+}
+function renderDashboard(){
+  const dateEl = document.getElementById('dash-date');
+  if(dateEl) dateEl.textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const statsEl = document.getElementById('dash-stats');
+  if(!statsEl) return;
+  const now = new Date();
+  const dayStart = new Date(now); dayStart.setHours(0, 0, 0, 0);
+  const dayEnd = new Date(now); dayEnd.setHours(23, 59, 59, 999);
+  const weekStart = startOfWeek(now);
+  const weekEnd = new Date(weekStart); weekEnd.setDate(weekEnd.getDate() + 6); weekEnd.setHours(23, 59, 59, 999);
+  const living = cat => state.chickens.filter(c => !c.isDeceased && c.category === cat).length;
+  const tiles = [];
+  if(showPoultrySection){
+    const today = computePeriodStats(dayStart, dayEnd), week = computePeriodStats(weekStart, weekEnd);
+    const logged = state.eggs.some(e => e.date === todayStr());
+    tiles.push(dashTile('Eggs today', logged ? today.good : '–', logged ? (today.cracked ? `${today.cracked} cracked` : 'good eggs') : 'not logged yet', "goToQuickLink('poultry','eggs')"));
+    tiles.push(dashTile('This week', week.good, `${week.avg.toFixed(1)} a day`, "goToQuickLink('poultry','eggs')"));
+    tiles.push(dashTile('Birds', living('poultry'), `${state.coops.filter(c => c.category === 'poultry').length} coop${state.coops.filter(c => c.category === 'poultry').length === 1 ? '' : 's'}`, "goToQuickLink('poultry','chickens')"));
+  }
+  if(showLivestockSection){
+    const n = state.coops.filter(c => c.category === 'livestock').length;
+    tiles.push(dashTile('Livestock', living('livestock'), `${n} flock${n === 1 ? '' : 's'}`, "goToQuickLink('livestock','chickens')"));
+  }
+  statsEl.innerHTML = tiles.join('');
+  statsEl.style.display = tiles.length ? 'grid' : 'none';
+
+  // Needs attention
+  const alerts = [];
+  const catOn = cat => cat === 'livestock' ? showLivestockSection : showPoultrySection;
+  state.feeds.filter(f => catOn(f.category)).forEach(f => {
+    const st = feedStats(f);
+    if(st.status === 'out' || st.status === 'low'){
+      alerts.push(`<button type="button" class="dash-alert ${st.status}" onclick="goToQuickLink('${f.category}','feed')"><span class="dash-alert-dot"></span><span><strong>${escapeHtml(f.name)}</strong> ${st.status === 'out' ? 'has run out' : '&middot; ' + feedDaysText(st.daysLeft).toLowerCase()}${st.stock < 1 && st.status !== 'out' ? ', none in store' : ''}</span><span class="dash-go">&rsaquo;</span></button>`);
+    }
+  });
+  activeWithdrawals().filter(w => catOn(w.t.category)).slice(0, 4).forEach(w => {
+    alerts.push(`<button type="button" class="dash-alert withdrawal" onclick="goToQuickLink('${w.t.category}','health')"><span class="dash-alert-dot"></span><span><strong>${escapeHtml(w.t.product || 'Treatment')}</strong> &middot; withdrawal until ${feedDateNice(w.until)}</span><span class="dash-go">&rsaquo;</span></button>`);
+  });
+  document.getElementById('dash-alerts').innerHTML = alerts.length ? `<section class="dash-alerts"><p class="sec-title">Needs attention</p>${alerts.join('')}</section>` : '';
+
+  // Shortcuts
+  const acts = [];
+  if(!isReadOnly()){
+    const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    if(showPoultrySection) acts.push(dashAction(I('<path d="M12 3.2c3.6 0 7 5.6 7 10.1a7 7 0 0 1-14 0c0-4.5 3.4-10.1 7-10.1z"/><path d="M12 10v6M9 13h6"/>'), 'Log eggs', "goToQuickLink('poultry','eggs')"));
+    if(showPoultrySection || showLivestockSection) acts.push(dashAction(I('<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>'), 'Add animal', 'goToAddAnimal()'));
+    if(showPoultrySection || showLivestockSection) acts.push(dashAction(I('<path d="M4 12h3l2-5 4 10 2-5h5"/>'), 'Health check', `goToQuickLink('${showPoultrySection ? 'poultry' : 'livestock'}','health')`));
+    if(state.feeds.length) acts.push(dashAction(I('<path d="M6 7h12l-1.2 13H7.2z"/><path d="M9 7V4.5h6V7"/>'), 'Feed', 'goToDashFeed()'));
+    const ptabs = purchasesSectionTabs().map(t => t.id);
+    if(ptabs.includes('sales')) acts.push(dashAction(I('<path d="M4 7h16v10H4z"/><circle cx="12" cy="12" r="2.2"/>'), 'Log a sale', "goToQuickLink(currentCategory,'sales')"));
+    if(ptabs.includes('purchases')) acts.push(dashAction(I('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'), 'Log a purchase', "goToQuickLink(currentCategory,'purchases')"));
+  }
+  const actEl = document.getElementById('dash-actions');
+  actEl.innerHTML = acts.join('');
+  actEl.style.display = acts.length ? 'grid' : 'none';
+
+  // Feed at a glance
+  const feeds = state.feeds.filter(f => catOn(f.category));
+  document.getElementById('dash-feed-section').style.display = feeds.length ? 'block' : 'none';
+  document.getElementById('dash-feed').innerHTML = feeds.map(f => {
+    const st = feedStats(f);
+    const pct = st.daysLeft == null ? 0 : Math.max(3, Math.min(100, st.daysLeft / Math.max(14, (f.warnDays || 7) * 3) * 100));
+    return `<button type="button" class="dash-feed-row" onclick="goToQuickLink('${f.category}','feed')">
+      <span class="dash-feed-top"><strong>${escapeHtml(f.name)}</strong><span class="feed-pill ${FEED_STATUS[st.status][1]}">${st.daysLeft != null ? feedDaysText(st.daysLeft) : 'Learning'}</span></span>
+      <span class="feed-bar"><span class="${FEED_STATUS[st.status][1]}" style="width:${pct}%"></span></span>
+      <span class="dash-feed-sub">${feedQty(f, st.stock)} in store${st.runOut && st.daysLeft >= 1 ? ' &middot; runs out around ' + feedDateNice(st.runOut) : ''}</span>
+    </button>`;
+  }).join('');
+}
+function goToDashFeed(){
+  const f = state.feeds.find(x => x.category === 'poultry' && showPoultrySection) || state.feeds.find(x => x.category === 'livestock' && showLivestockSection) || state.feeds[0];
+  goToQuickLink(f ? f.category : (showPoultrySection ? 'poultry' : 'livestock'), 'feed');
+}
+function goToAddAnimal(){
+  goToQuickLink(showPoultrySection ? 'poultry' : 'livestock', 'chickens');
+  const box = document.getElementById('add-animal-box');
+  if(box){ box.open = true; setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
 }
 
 function renderCoopDetailList(){
@@ -4805,7 +5399,7 @@ function openCoopDetail(id, category){
   document.getElementById('coop-detail-eyebrow').textContent = word;
   document.getElementById('coop-detail-name-label').textContent = word + ' name';
   document.getElementById('coop-detail-rename-btn').textContent = 'Rename ' + word.toLowerCase();
-  document.getElementById('coop-detail-list-title').textContent = 'Animals In This ' + word;
+  document.getElementById('coop-detail-list-title').textContent = 'Animals in this ' + word.toLowerCase();
   document.getElementById('coop-detail-back-label').textContent = currentCategory === 'livestock' ? 'Back to Livestock' : 'Back to My Flock';
   document.getElementById('coop-rename-section').style.display = (isUnassigned || isReadOnly()) ? 'none' : 'block';
   if(!isUnassigned && coop) document.getElementById('coop-detail-name-input').value = coop.name;
@@ -6531,7 +7125,7 @@ function openCustomerDetail(id, returnTab){
   if(id){
     const c = state.customers.find(x => x.id === id);
     document.getElementById('customer-detail-name').textContent = c ? c.name : 'Customer';
-    document.getElementById('customer-form-title').textContent = 'Edit Customer';
+    document.getElementById('customer-form-title').textContent = 'Edit customer';
     document.getElementById('cust-name').value = c ? c.name : '';
     document.getElementById('cust-address').value = c ? c.address : '';
     document.getElementById('cust-notes').value = c ? c.notes : '';
@@ -6555,8 +7149,8 @@ function openCustomerDetail(id, returnTab){
     renderCustomerLsBalance(id);
     renderCustomerLsSalesList(id);
   } else {
-    document.getElementById('customer-detail-name').textContent = 'Add Customer';
-    document.getElementById('customer-form-title').textContent = 'Add Customer';
+    document.getElementById('customer-detail-name').textContent = 'Add customer';
+    document.getElementById('customer-form-title').textContent = 'Add customer';
     document.getElementById('cust-name').value = '';
     document.getElementById('cust-address').value = '';
     document.getElementById('cust-notes').value = '';
@@ -7510,7 +8104,7 @@ function resetPurchaseForm(){
   document.getElementById('purchase-total').value = '';
   document.getElementById('purchase-cost-type').value = '';
   document.getElementById('purchase-notes').value = '';
-  document.getElementById('purchase-form-title').textContent = 'Log A Purchase';
+  document.getElementById('purchase-form-title').textContent = 'Log a purchase';
   document.getElementById('purchase-cancel-btn').style.display = 'none';
   renderPurchaseItemsEditor();
 }
@@ -7528,7 +8122,7 @@ function editPurchase(id){
     description: it.description, amount: it.amount, coopId: it.coopId || '', costType: it.costType || ''
   }));
   renderPurchaseItemsEditor();
-  document.getElementById('purchase-form-title').textContent = 'Edit Purchase';
+  document.getElementById('purchase-form-title').textContent = 'Edit purchase';
   document.getElementById('purchase-cancel-btn').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -7881,7 +8475,7 @@ function resetPurchasePresetForm(){
   document.getElementById('preset-amount').value = '';
   document.getElementById('preset-coop').value = '';
   document.getElementById('preset-cost-type').value = '';
-  document.getElementById('purchase-preset-form-title').textContent = 'Add A Preset';
+  document.getElementById('purchase-preset-form-title').textContent = 'Add a preset';
   document.getElementById('preset-cancel-btn').style.display = 'none';
 }
 
@@ -7893,7 +8487,7 @@ function editPurchasePreset(id){
   document.getElementById('preset-amount').value = p.amount || '';
   document.getElementById('preset-coop').value = p.coopId || '';
   document.getElementById('preset-cost-type').value = p.costType || '';
-  document.getElementById('purchase-preset-form-title').textContent = 'Edit Preset';
+  document.getElementById('purchase-preset-form-title').textContent = 'Edit preset';
   document.getElementById('preset-cancel-btn').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
