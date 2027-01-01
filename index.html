@@ -63,10 +63,6 @@
   .btn.danger{background:var(--danger);color:var(--ink);}
   .btn.full{width:100%;}
   /* Friends to pick when sharing (Home → Friends) */
-  .friend-pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
-  .friend-pick:empty{display:none;}
-  .friend-pick .fp-label{width:100%;font-size:12.5px;color:var(--text-dim);font-weight:600;}
-  .friend-pick button{background:var(--surface-alt);border:1px solid var(--border);border-radius:999px;color:var(--text);font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;cursor:pointer;}
   /* First time in: choose your own smallholding or one shared with you */
   #farm-choice{position:fixed;inset:0;z-index:900;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 30px);}
   #farm-choice .fc-wrap{max-width:440px;margin:0 auto;}
@@ -1687,19 +1683,9 @@
 
       <section id="share-manage-section" style="display:none;">
         <details>
-          <summary class="sec-title">Invite someone</summary>
-          <div class="row">
-            <div><label>Email</label><input type="email" id="share-email" placeholder="them@example.com"></div>
-            <div>
-              <label>Access</label>
-              <select id="share-role">
-                <option value="viewer">Can view</option>
-                <option value="editor">Can edit</option>
-              </select>
-            </div>
-          </div>
-          <button class="btn full" onclick="inviteCollaborator()">Send invite</button>
-          <div class="friend-pick" id="share-friends"></div>
+          <summary class="sec-title">Share with someone</summary>
+          <p class="share-note">Sharing is done in Home: open Friends, tap Share next to someone and choose Can view or Can edit. You can share with anyone who's your friend in Home.</p>
+          <a class="btn full" href="https://home.williamsadmin.co.uk/#friends" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">Open Friends in Home &#8599;</a>
           <div class="status" id="share-status"></div>
         </details>
       </section>
@@ -8640,46 +8626,20 @@ function onDefaultFlockChange(){
   setStatus('default-flock-status', 'Saved to your account — this flock opens on every device.', false);
 }
 
-// ---------- FRIENDS (Home → Friends) ----------
-// Friends can be picked when sharing, instead of typing their email.
-let hsFriends = null;
-async function friendsToShareWith(){
-  if(hsFriends) return hsFriends;
-  const { data, error } = await sb.rpc('homestead_friends_list');
-  // Not set up yet, or offline: just the email box.
-  hsFriends = error || !Array.isArray(data) ? [] : data.filter(f => f.status === 'accepted' && f.email);
-  if(error) setTimeout(() => { hsFriends = null; }, 60000);
-  return hsFriends;
-}
-async function showFriendPicker(boxId, inputId, onPick, already){
-  const box = document.getElementById(boxId);
-  if(!box) return;
-  const all = await friendsToShareWith();
-  const list = all.filter(f => !(already || []).includes(f.email));
-  if(!document.body.contains(box)) return;
-  box.innerHTML = list.length
-    ? '<div class="fp-label">Or pick a friend:</div>' + list.map(f =>
-        `<button type="button" data-email="${escapeHtml(f.email)}">${escapeHtml(f.display_name || '@' + f.username)}</button>`).join('')
-    : all.length ? '' : '<div class="fp-label">Tip: add friends in Home → Friends to pick them here.</div>';
-  box.querySelectorAll('button').forEach(b => b.onclick = () => { document.getElementById(inputId).value = b.dataset.email; onPick(); });
-}
-document.addEventListener('visibilitychange', () => { if(!document.hidden) hsFriends = null; });
-
 async function loadCollaborators(){
   const { data, error } = await sb.from('collaborators').select('*').eq('owner_id', currentUser.id).order('created_at');
   if(error){ setStatus('share-status', error.message, true); return; }
   renderCollaboratorList(data || []);
-  showFriendPicker('share-friends', 'share-email', inviteCollaborator, (data || []).map(r => r.invited_email));
 }
 
 function renderCollaboratorList(rows){
   const el = document.getElementById('collaborator-list');
-  if(!rows.length){ el.innerHTML = '<p class="empty">You haven\'t shared your flock with anyone yet.</p>'; return; }
+  if(!rows.length){ el.innerHTML = '<p class="empty">You haven\'t shared your flock with anyone yet. Share it from Friends in Home.</p>'; return; }
   el.innerHTML = rows.map(r => `
     <div class="log-item">
       <div>
         <strong>${escapeHtml(r.invited_email)}</strong>
-        <div class="text-dim" style="font-size:12px;">${r.status === 'accepted' ? 'Accepted' : 'Invited — waiting for them to sign up or log in'}</div>
+        <div class="text-dim" style="font-size:12px;">${r.status === 'accepted' ? 'Accepted' : 'Shared: they\'ll see it next time they open Keeper'}</div>
       </div>
       <div class="icon-row">
         <select onchange="changeCollaboratorRole('${r.id}', this.value)" style="width:auto;padding:6px 8px;font-size:12px;">
@@ -8689,28 +8649,6 @@ function renderCollaboratorList(rows){
         <button class="icon-btn danger" onclick="removeCollaborator('${r.id}')" aria-label="Remove">&#10005;</button>
       </div>
     </div>`).join('');
-}
-
-async function inviteCollaborator(){
-  const email = document.getElementById('share-email').value.trim().toLowerCase();
-  const role = document.getElementById('share-role').value;
-  if(!email || !email.includes('@')){ setStatus('share-status', 'Enter a valid email.', true); return; }
-  if(email === currentUser.email.toLowerCase()){ setStatus('share-status', "That's your own account.", true); return; }
-
-  const { data: existing } = await sb.from('collaborators')
-    .select('id, status').eq('owner_id', currentUser.id).eq('invited_email', email).maybeSingle();
-
-  let error;
-  if(existing){
-    ({ error } = await sb.from('collaborators').update({ role }).eq('id', existing.id));
-  } else {
-    ({ error } = await sb.from('collaborators').insert({ owner_id: currentUser.id, invited_email: email, role, status: 'pending' }));
-  }
-  if(error){ setStatus('share-status', error.message, true); return; }
-
-  setStatus('share-status', "Invite saved — they'll get access once they sign up or log in with that email.", false);
-  document.getElementById('share-email').value = '';
-  loadCollaborators();
 }
 
 async function changeCollaboratorRole(id, role){

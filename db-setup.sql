@@ -535,11 +535,19 @@ drop policy if exists "profiles self insert" on profiles;
 create policy "profiles self insert" on profiles for insert
   with check (id = auth.uid() and lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
 
--- collaborators: the flock owner manages their own grants; an invited
--- user can see and accept (update) the invite addressed to their email.
+-- collaborators: the flock owner sees, changes and removes their own
+-- grants; an invited user can see and accept (update) the invite addressed
+-- to their email. Adding a grant is only allowed for a friend: that policy
+-- ("collab owner share") is in app/supabase/homestead-share.sql, with
+-- sharing from Home → Friends.
 drop policy if exists "collab owner manage" on collaborators;
-create policy "collab owner manage" on collaborators for all
+drop policy if exists "collab owner view" on collaborators;
+drop policy if exists "collab owner change" on collaborators;
+drop policy if exists "collab owner remove" on collaborators;
+create policy "collab owner view" on collaborators for select using (owner_id = auth.uid());
+create policy "collab owner change" on collaborators for update
   using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+create policy "collab owner remove" on collaborators for delete using (owner_id = auth.uid());
 -- Matched on the login email (from Supabase Auth), not profiles.email.
 drop policy if exists "collab invitee view" on collaborators;
 create policy "collab invitee view" on collaborators for select
