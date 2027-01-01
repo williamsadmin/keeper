@@ -90,13 +90,15 @@
   async function loadStore(){
     idb = await Promise.race([openIdb(), new Promise(r => setTimeout(() => r(null), 2500))]);
     if(idb){
-      await new Promise(res => {
+      // A phone's storage can stop answering (seen after the app sits in the
+      // background), so don't let reading the copy hold up every query.
+      await Promise.race([new Promise(res => setTimeout(res, 2500)), new Promise(res => {
         try{
           const rq = idb.transaction('tables').objectStore('tables').openCursor();
           rq.onsuccess = () => { const c = rq.result; if(c){ tables[c.key] = c.value; c.continue(); } else res(); };
           rq.onerror = () => res();
         } catch(e){ res(); }
-      });
+      })]);
     }
     // Changes still waiting to be sent are shown even if the copy on the
     // phone didn't get saved before the app closed.
