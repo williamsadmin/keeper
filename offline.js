@@ -365,6 +365,30 @@
   }
   // Once a connection has failed, use the copy until a check finds the
   // connection is back, rather than making every screen wait for a timeout.
+  // A request taking more than a few seconds: most likely a weak signal.
+  // The page shows "Weak signal" until it's done, so "Saving…" doesn't
+  // look stuck.
+  const SLOW_AFTER = 5000;
+  const waiting = new Map();   // request -> 'save' | 'wait' | 'load'
+  let slowTimer = null, slow = null, waitN = 0;
+  function slowCheck(){
+    slowTimer = null;
+    const kinds = [...waiting.values()];
+    const was = slow;
+    slow = ['save', 'wait', 'load'].find(x => kinds.includes(x)) || null;
+    if(slow !== was) emit();
+  }
+  async function timed(kind, p){
+    const k = ++waitN;
+    waiting.set(k, kind);
+    if(!slowTimer && !slow) slowTimer = setTimeout(slowCheck, SLOW_AFTER);
+    try{ return await p; }
+    finally{
+      waiting.delete(k);
+      if(!waiting.size){ if(slowTimer){ clearTimeout(slowTimer); slowTimer = null; } if(slow){ slow = null; emit(); } }
+      else if(slow) slowCheck();
+    }
+  }
   function probablyOffline(){
     return navigator.onLine === false || offlineSince != null;
   }
@@ -379,7 +403,7 @@
         const box = outbox();
         if(!box.length) break;
         const op = box[0];
-        const res = await send(build(op.table, opChain(op)), WRITE_TIMEOUT);
+        const res = await timed('save', send(build(op.table, opChain(op)), WRITE_TIMEOUT));
         if(isRetry(res.error)){ wentOffline(); break; }
         // Sent (a repeat of one that already arrived counts as sent).
         if(res.error && res.error.code !== '23505'){
@@ -424,7 +448,7 @@
       if(!probablyOffline()){
         if(outbox().length) await flush();
         if(!outbox().length){
-          const res = await send(build(name, chain), READ_TIMEOUT);
+          const res = await timed('load', send(build(name, chain), READ_TIMEOUT));
           if(!isNetErr(res.error)){
             if(offlineSince) cameOnline();
             if(!res.error){ remember(q, chain, res.data); ls.set(LAST, Date.now()); emit(); }
@@ -448,7 +472,7 @@
     if(!probablyOffline()){
       if(outbox().length) await flush();
       if(!outbox().length){
-        const res = await send(build(name, chain), WRITE_TIMEOUT);
+        const res = await timed('save', send(build(name, chain), WRITE_TIMEOUT));
         if(!isRetry(res.error)){
           if(offlineSince) cameOnline();
           if(!res.error && q.ok){
@@ -550,7 +574,8 @@
     client.from = recorder;
 
     const realRpc = client.rpc.bind(client);
-    client.rpc = async (...args) => {
+    client.rpc = (...args) => timed('wait', rpcNow(...args));
+    const rpcNow = async (...args) => {
       if(probablyOffline()) return { data: null, error: offlineError("You're offline. This needs a connection.") };
       // Never wait for ever: a page shouldn't sit blank on a slow connection.
       const res = await Promise.race([realRpc(...args), timeoutAfter(RPC_TIMEOUT)]);
@@ -633,9 +658,10 @@
     const offline = !!offlineSince || navigator.onLine === false;
     let state = 'synced';
     if(offline) state = 'offline';
+    else if(slow) state = 'slow';
     else if(syncing || pending) state = 'syncing';
     else if(errs.length) state = 'error';
-    return { state, offline, syncing, pending, errors: errs, lastSync: ls.get(LAST, null), backOnline };
+    return { state, offline, syncing, pending, errors: errs, lastSync: ls.get(LAST, null), backOnline, slow };
   }
   let emitQueued = false;
   function emit(){
@@ -675,6 +701,8 @@
           } else if(st.backOnline && !st.pending){
             window.hsSync.seenBackOnline();
             location.reload();
+          } else if(st.slow){
+            alert(`The signal looks weak, so this is taking a while.\n\nLeave the app open and it keeps trying. If it can't get through, your change is kept on this phone and sent once the signal's back.`);
           } else if(st.offline){
             alert(`You're offline.\n\nYou're seeing what was last loaded${st.lastSync ? ' (' + fmtTime(st.lastSync) + ')' : ''}. Anything you add or change is saved on this phone and sent when you're back online.`);
             window.hsSync.flush();
@@ -684,6 +712,7 @@
       }
       let text = '', colour = '#FFB547';
       if(s.offline) text = s.pending ? `Offline · ${s.pending} change${s.pending === 1 ? '' : 's'} to sync` : 'Offline · showing saved copy';
+      else if(s.slow){ text = `Weak signal · still ${s.slow === 'save' ? 'saving' : s.slow === 'load' ? 'loading' : 'waiting'}…`; }
       else if(s.syncing || s.pending){ text = `Syncing${s.pending ? ' ' + s.pending + ' change' + (s.pending === 1 ? '' : 's') : ''}…`; colour = '#7AB8FF'; }
       else if(s.errors.length){ text = `${s.errors.length} change${s.errors.length === 1 ? '' : 's'} couldn't be saved · tap`; colour = '#FF6B6B'; }
       else if(s.backOnline){ text = 'Back online · tap to refresh'; colour = '#3DDC97'; }
