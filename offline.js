@@ -37,7 +37,7 @@
   const ONLINE_ONLY = ['homestead_profiles', 'homestead_friends', 'homestead_blocks'];
   const OPS = ['select', 'insert', 'update', 'upsert', 'delete'];
   const FILTERS = ['eq', 'neq', 'in', 'gt', 'gte', 'lt', 'lte', 'is'];
-  const READ_TIMEOUT = 9000, WRITE_TIMEOUT = 20000;
+  const READ_TIMEOUT = 9000, WRITE_TIMEOUT = 20000, RPC_TIMEOUT = 15000;
 
   // ---------- small helpers ----------
   const ls = {
@@ -56,7 +56,7 @@
   // A failed connection (not an error from the database itself).
   function isNetErr(e){
     if(!e) return false;
-    if(e.code === 'HS_OFFLINE') return true;
+    if(e.code === 'HS_OFFLINE' || e.code === 'HS_TIMEOUT') return true;
     if(e.code) return false;
     return /fetch|network|load failed|abort|timed? ?out|offline|connection|internet/i.test(String(e.message || ''));
   }
@@ -64,6 +64,8 @@
   function isRetry(e){
     return isNetErr(e) || (e && (e.code === 'PGRST301' || e.code === 'PGRST303' || /JWT|token/i.test(String(e.message || ''))));
   }
+  const timeoutAfter = ms => new Promise(res => setTimeout(() => res({ data: null,
+    error: { code: 'HS_TIMEOUT', message: "Couldn't reach the server in time. Check your connection and try again.", details: '', hint: '' } }), ms));
   const offlineError = msg => ({ code: 'HS_OFFLINE', message: msg || "You're offline. Try again once you're back online.", details: '', hint: '' });
 
   // ---------- the copy kept on the phone ----------
@@ -322,7 +324,11 @@
       // No retrying inside Supabase: a failed connection falls back to the copy.
       if(typeof builder.retry === 'function') builder = builder.retry(false);
       if(ctl && typeof builder.abortSignal === 'function') builder = builder.abortSignal(ctl.signal);
-      return await builder;
+      // Also stop waiting if Supabase never starts the request (say it's
+      // stuck waiting for the login): a read then falls back to the copy, and
+      // a change is kept on the phone and sent later (a repeat that already
+      // arrived counts as sent), rather than "Saving…" for ever.
+      return await Promise.race([builder, timeoutAfter(ms + 1000)]);
     } catch(e){
       return { data: null, error: { message: String((e && e.message) || e), code: '' } };
     } finally { if(timer) clearTimeout(timer); }
@@ -509,7 +515,8 @@
     fuel: ['fuel_vehicles', 'fuel_fillups', 'fuel_vehicle_shares'],
     todo: ['todo_items', 'todo_categories', 'todo_settings'],
     gift: ['gift_lists', 'gift_people', 'gift_items', 'gift_list_members'],
-    wishlist: ['wishlists', 'wishlist_items']
+    wishlist: ['wishlists', 'wishlist_items'],
+    tournaments: ['tournaments', 'tournament_members', 'tournament_matches', 'tournament_payments', 'tournament_teams']
   };
   let client = null, filling = false;
   const inApp = () => window.HS_FILL_ALL === true || location.protocol === 'capacitor:'
@@ -543,7 +550,9 @@
     const realRpc = client.rpc.bind(client);
     client.rpc = async (...args) => {
       if(probablyOffline()) return { data: null, error: offlineError("You're offline. This needs a connection.") };
-      const res = await realRpc(...args);
+      // Never wait for ever: a page shouldn't sit blank on a slow connection.
+      const res = await Promise.race([realRpc(...args), timeoutAfter(RPC_TIMEOUT)]);
+      if(res && res.error && res.error.code === 'HS_TIMEOUT') return res;
       if(isNetErr(res && res.error)){ wentOffline(); return { data: null, error: offlineError("You're offline. This needs a connection.") }; }
       return res;
     };
@@ -562,7 +571,7 @@
       const r = expired ? await Promise.race([real, new Promise(res => {
         setTimeout(() => res(null), 4000);
         fetch(projectUrl + '/auth/v1/health', { headers: { apikey: projectKey }, cache: 'no-store' }).catch(() => res(null));
-      })]) : await real;
+      })]) : await Promise.race([real, new Promise(res => setTimeout(() => res(s ? { data: { session: s }, error: null } : null), 8000))]);
       if(r === null){ wentOffline(); return { data: { session: s }, error: null }; }
       if(r && r.data && !r.data.session){
         const s = storedSession();
@@ -593,7 +602,22 @@
   }
 
   const realCreate = S.createClient.bind(S);
+  // The login lock is kept to this page. Supabase's default uses the
+  // browser's shared lock, and inside the phone app every part (Home, Keeper,
+  // To Do...) shares one login: a part you've just left could still be
+  // holding it, and then everything on the next one waited for ever (blank
+  // screens until the app was restarted).
+  function pageLock(){
+    let tail = Promise.resolve();
+    return (name, timeout, fn) => {
+      const run = tail.then(() => fn(), () => fn());
+      tail = run.then(() => {}, () => {});
+      return run;
+    };
+  }
   S.createClient = function(url, key, opts){
+    opts = opts || {};
+    if(!(opts.auth && opts.auth.lock)) opts = { ...opts, auth: { ...(opts.auth || {}), lock: pageLock() } };
     const c = realCreate(url, key, opts);
     try{ return (client = wrap(c, url, key)); } catch(e){ return c; }
   };
