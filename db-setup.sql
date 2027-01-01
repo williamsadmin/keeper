@@ -521,27 +521,39 @@ alter table purchase_items enable row level security;
 alter table purchases_settings enable row level security;
 alter table purchase_item_presets enable row level security;
 
--- profiles: readable by any signed-in user (needed to resolve owner emails
--- in the sharing UI); only the owner can update their own row.
+-- profiles: your own row, and the owners of smallholdings shared with you
+-- (to label them in the sharing UI). Your row can only hold your login email.
+-- (Kept in step with app/supabase/homestead-security.sql.)
 drop policy if exists "profiles readable" on profiles;
-create policy "profiles readable" on profiles for select using (auth.uid() is not null);
+drop policy if exists "profiles own or shared" on profiles;
+create policy "profiles own or shared" on profiles for select using (has_flock_access(id));
 drop policy if exists "profiles self update" on profiles;
-create policy "profiles self update" on profiles for update using (id = auth.uid());
+create policy "profiles self update" on profiles for update
+  using (id = auth.uid())
+  with check (id = auth.uid() and lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
 drop policy if exists "profiles self insert" on profiles;
-create policy "profiles self insert" on profiles for insert with check (id = auth.uid());
+create policy "profiles self insert" on profiles for insert
+  with check (id = auth.uid() and lower(email) = lower(coalesce(auth.jwt() ->> 'email', '')));
 
 -- collaborators: the flock owner manages their own grants; an invited
 -- user can see and accept (update) the invite addressed to their email.
 drop policy if exists "collab owner manage" on collaborators;
 create policy "collab owner manage" on collaborators for all
   using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+-- Matched on the login email (from Supabase Auth), not profiles.email.
 drop policy if exists "collab invitee view" on collaborators;
 create policy "collab invitee view" on collaborators for select
-  using (invited_email = (select email from profiles where id = auth.uid()));
+  using (lower(invited_email) = lower(auth.jwt() ->> 'email'));
 drop policy if exists "collab invitee accept" on collaborators;
 create policy "collab invitee accept" on collaborators for update
-  using (invited_email = (select email from profiles where id = auth.uid()))
-  with check (invited_email = (select email from profiles where id = auth.uid()));
+  using (lower(invited_email) = lower(auth.jwt() ->> 'email'))
+  with check (lower(invited_email) = lower(auth.jwt() ->> 'email'));
+drop policy if exists "collab member view" on collaborators;
+create policy "collab member view" on collaborators for select
+  using (accepted_user_id = auth.uid());
+-- The collaborators_guard trigger (owner never changes; only the person
+-- invited can accept, for themselves; only the owner changes the role) is in
+-- app/supabase/homestead-security.sql.
 
 -- eggs / chickens / health_checks: same read/write shape, gated by role.
 drop policy if exists "eggs read" on eggs;

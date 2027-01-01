@@ -4377,7 +4377,7 @@ function previewImportList(){
 
 function importPreviewSummary(p){
   const isLivestock = categoryForAnimalType(p.animal_type || 'Chicken') === 'livestock';
-  return `${[p.tag_colour, p.tag].filter(Boolean).join(' ') || '&mdash;'} &middot; ${escapeHtml(p.animal_type || 'Chicken')} &middot; ${escapeHtml(p.breed || 'Unknown breed')} &middot; ${p.gender}${p.dob ? ' &middot; ' + formatDobNice(p.dob, p.dob_precision) : ''}${(!isLivestock && p.expected_eggs_per_year) ? ' &middot; ' + p.expected_eggs_per_year + '/yr' : ''}${(!isLivestock && p.egg_colour) ? ' &middot; ' + escapeHtml(p.egg_colour) + ' eggs' : ''}${p.notes ? ' &middot; ' + escapeHtml(p.notes) : ''}`;
+  return `${escapeHtml([p.tag_colour, p.tag].filter(Boolean).join(' ')) || '&mdash;'} &middot; ${escapeHtml(p.animal_type || 'Chicken')} &middot; ${escapeHtml(p.breed || 'Unknown breed')} &middot; ${escapeHtml(p.gender)}${p.dob ? ' &middot; ' + formatDobNice(p.dob, p.dob_precision) : ''}${(!isLivestock && p.expected_eggs_per_year) ? ' &middot; ' + p.expected_eggs_per_year + '/yr' : ''}${(!isLivestock && p.egg_colour) ? ' &middot; ' + escapeHtml(p.egg_colour) + ' eggs' : ''}${p.notes ? ' &middot; ' + escapeHtml(p.notes) : ''}`;
 }
 
 function importPreviewRowHtml(p, i){
@@ -4951,7 +4951,7 @@ async function deleteChicken(id){
 function chickenCardHtml(c, readOnly, returnTab, selectable){
   const isMale = isMaleGender(c.gender);
   const genderClass = isMale ? 'rooster' : 'hen';
-  const tagText = [c.tag, c.tagColour].filter(Boolean).join(' &middot; ') || '—';
+  const tagText = [c.tag, c.tagColour].filter(Boolean).map(escapeHtml).join(' &middot; ') || '—';
   const checkboxHtml = (selectable && !readOnly)
     ? `<input type="checkbox" class="bird-select-checkbox" onclick="event.stopPropagation();" onchange="toggleBirdSelection('${c.id}', this.checked)" ${selectedBirdIds.has(c.id) ? 'checked' : ''} aria-label="Select ${escapeHtml(c.name)}">`
     : '';
